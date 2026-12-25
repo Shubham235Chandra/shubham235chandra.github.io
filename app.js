@@ -164,8 +164,8 @@ async function start() {
 
   let time = 0, born = 0, tone = -1;
   function frame(dt) {
-    dt = Math.min(dt, .05); if (!calm.matches) time += dt; born = Math.min(1, born + dt / 1.6);
-    if (dt > .0002) glide(dt);
+    const real = dt; dt = Math.min(dt, .05); if (!calm.matches) time += dt; born = Math.min(1, born + dt / 1.6);
+    if (real > .3) { y = scrollY; put = pos = goal = scrollY; gliding = false; } else if (real > .0002) glide(Math.min(real, .12)); // never fall behind on a very slow machine
     paintText();
     let i = 0; while (i < keys.length - 2 && y >= keys[i + 1][0]) i++;
     const [ya, a] = keys[i], [yb, b] = keys[Math.min(i + 1, keys.length - 1)]; let t = clamp((y - ya) / Math.max(1, yb - ya)); if (a === b) t = 0; if (calm.matches) t = Math.round(t);
