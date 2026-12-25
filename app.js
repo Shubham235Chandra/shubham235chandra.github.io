@@ -5,57 +5,71 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadData } from './data.js';
-import { build } from './world.js';
+import { build } from './world.js?v=6';
 import { stops } from './scenes3.js';
+import { places } from './valley.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement;
 
-/* ---- text: headlines tip up word by word as you scroll (idea: React Bits' ScrollReveal) ---- */
+/* ---- chapters. Nothing on screen is tied to the scroll position, so nothing can stutter with it:
+   scrolling only chooses the chapter and adds speed. Text runs on CSS, the scenes run on a clock. ---- */
 $$('[data-words]').forEach((h) => {
   h.setAttribute('aria-label', h.textContent);
-  h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span aria-hidden="true">${w}</span>`).join(' ');
+  h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span aria-hidden="true" style="--i:${i}">${w}</span>`).join(' ');
 });
-const sections = $$('section[data-at]').map((el) => ({ el, inner: $('.pin', el), words: $$('[data-words] span', el), soft: $$('[data-soft]', el), at: el.dataset.at.split(',').map(Number), name: el.dataset.name }));
-
-/* ---- chapter rail (idea: React Bits' ChapterRail) ---- */
-const rail = $('#rail');
+$$('.pin').forEach((el) => $$('[data-soft]', el).forEach((q, i) => q.style.setProperty('--i', i)));
+const sections = $$('section[data-at]').map((el) => ({ el, at: el.dataset.at.split(',').map(Number), run: !!el.dataset.run, name: el.dataset.name }));
+const rail = $('#rail'), bar = $('#bar');
 sections.forEach((s) => { const a = document.createElement('a'); a.href = '#' + s.el.id; a.innerHTML = `<span>${s.name}</span>`; rail.append(a); s.link = a; });
+root.dataset.paged = '';
 
-let vh = innerHeight, keys = [];
-function measure() {
-  vh = innerHeight; keys = [];
-  for (const s of sections) {
-    s.top = s.el.offsetTop; s.pin = Math.max(1, s.el.offsetHeight - vh); s.end = s.top + s.pin;
-    if (s.at.length === 1) keys.push([s.top, s.at[0]], [s.end, s.at[0]]);
-    else if (s.el.dataset.run) keys.push([s.top, s.at[0]], [s.end, s.at[1]]);
-    else keys.push([s.top, s.at[0]], [s.top + s.pin * .18, s.at[0]], [s.top + s.pin * .84, s.at[1]], [s.end, s.at[1]]);
-  }
+let live = -1, boost = 0, kick = 0, settled3d = false;
+const top = (i) => sections[i].el.offsetTop, nearest = () => { let b = 0; sections.forEach((s, i) => { if (Math.abs(s.el.offsetTop - scrollY) < Math.abs(top(b) - scrollY)) b = i; }); return b; };
+function show(i) {
+  if (i === live) return; const dir = i > live ? 1 : -1; live = i; settled3d = false;
+  sections.forEach((s, j) => { s.el.style.setProperty('--dir', j === i ? dir : -dir); });
+  root.offsetWidth; // let the starting side take effect before the words move
+  sections.forEach((s, j) => { s.el.toggleAttribute('data-live', j === i); s.link.toggleAttribute('data-on', j === i); });
+  bar.style.setProperty('--p', i / (sections.length - 1));
 }
+const go = (i) => { i = clamp(i, 0, sections.length - 1); if (i === live) return; show(i); scrollTo({ top: top(i), behavior: 'instant' }); };
+const push = (v) => { boost = Math.min(1.6, boost + Math.abs(v)); kick = clamp(kick + v, -1.2, 1.2); };
 
-let y = scrollY, painted = -1; const bar = $('#bar');
-function paintText(force) {
-  if (!force && Math.abs(y - painted) < .04) return; painted = y;
-  let live = 0;
-  sections.forEach((s, i) => {
-    const e = clamp((y + vh - s.top) / vh), x = clamp((y - s.end) / (vh * .7));
-    if (y + vh * .5 >= s.top) live = i;
-    if (e <= 0 || x >= 1) return;
-    const n = s.words.length;
-    s.words.forEach((w, j) => { const t = calm.matches ? 1 : i === 0 ? 1 : ease(clamp((e - .5 - j / n * .22) / .28)); w.style.opacity = t; w.style.transform = t < 1 ? `perspective(6em) translateY(${(1 - t) * .5}em) rotateX(${(1 - t) * -80}deg)` : ''; });
-    s.soft.forEach((w, j) => { w.style.opacity = i === 0 ? 1 : clamp((e - .7 - j * .025) / .18); });
-    s.inner.style.opacity = calm.matches ? 1 : 1 - x;
-  });
-  sections.forEach((s, i) => s.link.toggleAttribute('data-on', i === live));
-  const p = y / Math.max(1, root.scrollHeight - vh); bar.style.setProperty('--p', p);
-  const h = sections[0]; $('#two').style.opacity = .28 + .72 * ease(clamp((y - h.pin * .3) / (h.pin * .35)));
-}
+// touch, the scroll bar and the menu move the page itself
+let lastY = scrollY;
+addEventListener('scroll', () => { const d = (scrollY - lastY) / innerHeight; lastY = scrollY; if (Math.abs(d) < .6) push(d * .9); show(nearest()); }, { passive: true });
+addEventListener('resize', () => { if (live >= 0 && Math.abs(scrollY - top(live)) > 2) scrollTo({ top: top(live), behavior: 'instant' }); });
+
+// the wheel: first it hurries the scene along, then it turns the page. One flick never skips a chapter.
+let sum = 0, wheelAt = 0, turned = -1e9, trend = 0, locked = false;
+addEventListener('wheel', (ev) => {
+  if (ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; ev.preventDefault();
+  const d = ev.deltaY * (ev.deltaMode === 1 ? 34 : ev.deltaMode === 2 ? innerHeight : 1), now = performance.now(), gap = now - wheelAt, quiet = gap > 140, since = now - turned; wheelAt = now;
+  if (quiet) { locked = false; trend = 0; if (gap > 1100) sum = 0; }
+  if (locked && ((since > 750 && Math.abs(d) >= trend * .98) || (since > 320 && Math.abs(d) > trend * 1.5 && Math.abs(d) > 24))) { locked = false; sum = 0; }
+  trend = trend ? mix(trend, Math.abs(d), .35) : Math.abs(d);
+  push(d / 560 * (locked ? .35 : 1)); if (locked) return;
+  if (d * sum < 0) sum = 0; sum += d;
+  if (Math.abs(sum) >= (settled3d ? 110 : 230)) { const to = live + Math.sign(sum); sum = 0; if (to >= 0 && to < sections.length) { locked = true; turned = now; go(to); } }
+}, { passive: false });
+// a finger turns the page while it is still moving: one swipe, one chapter
+let ty = 0, tl = 0, swiped = true;
+addEventListener('touchstart', (ev) => { swiped = ev.touches.length > 1; ty = tl = ev.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', (ev) => {
+  if (ev.touches.length > 1) { swiped = true; return; } const now = ev.touches[0].clientY; push((tl - now) / 420); tl = now;
+  if (!swiped && Math.abs(ty - now) > 42) { swiped = true; go(live + Math.sign(ty - now)); }
+}, { passive: true });
+addEventListener('keydown', (ev) => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const press = ev.target.closest && ev.target.closest('a,button');
+  const to = { ArrowDown: live + 1, PageDown: live + 1, ArrowUp: live - 1, PageUp: live - 1, Home: 0, End: sections.length - 1, ' ': press ? undefined : live + (ev.shiftKey ? -1 : 1) }[ev.key];
+  if (to === undefined) return; ev.preventDefault(); if (!ev.repeat || performance.now() - turned > 500) { turned = performance.now(); push(.5 * Math.sign(to - live)); go(to); }
+});
+document.addEventListener('focusin', (ev) => { const i = sections.findIndex((s) => s.el.contains(ev.target)); if (i >= 0) go(i); });
+show(nearest());
 
 $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = b.dataset.copy; } setTimeout(() => { b.textContent = 'Copy address'; }, 2200); }));
-
-measure(); paintText(1);
-addEventListener('resize', () => { measure(); paintText(1); });
 
 /* ---- 3D ---- */
 const COMMON = `
@@ -125,6 +139,14 @@ async function start() {
     m.position.set(at[0] * .62, at[1], at[2]); m.scale.setScalar(.78); m.renderOrder = 6; names.add(m);
   });
 
+  // town names on the closing map
+  const towns = new THREE.Group(), PLACED = new Set([22, 25]); towns.visible = false; world.add(towns);
+  places.forEach(([t, ...at]) => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 512; c.height = 80; x.font = '600 46px Inter, Arial, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(4,6,15,.9)'; x.shadowBlur = 14; x.fillText(t, 256, 42); x.fillText(t, 256, 42);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+    const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false })); q.position.set(...at); q.scale.set(2.3, .36, 1); q.renderOrder = 6; towns.add(q);
+  });
+
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
   const comp = new EffectComposer(renderer, target), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .4, .55, .75); comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass());
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
@@ -139,54 +161,52 @@ async function start() {
   addEventListener('pointerdown', (ev) => { if (ev.target.closest('a,button') || calm.matches) return; ptr.set(ev.clientX / innerWidth * 2 - 1, 1 - ev.clientY / innerHeight * 2); burst = 1; });
 
   const tag = $('#tag'), tagText = $('#tag b'), ca = new THREE.Color(), cb = new THREE.Color(), tv = new THREE.Vector3(), grade = { bg: [new THREE.Color(), new THREE.Color()] };
-  /* ---- scrolling: quick from one chapter's text to the next, unhurried while a scene plays ---- */
-  let pos = scrollY, goal = scrollY, put = scrollY, gliding = false, overText = false;
-  // 0 while text is moving, 1 while a scene is playing, 2 on the flight past the company names
-  const scene01 = (p) => { for (const q of sections) if (p < q.end + vh) { if (q.el.dataset.run) return p > q.top && p < q.end ? 2 : 0; const m = vh * .12; return Math.min(clamp((p - q.top + m) / m), clamp((q.end + m - p) / m)); } return 1; };
-  const pace = (p, text, play, fly) => { const k = scene01(p); return k > 1 ? fly : mix(text, play, k); };
-  addEventListener('pointermove', (ev) => { overText = innerWidth > 860 && ev.clientX < innerWidth * .42; }, { passive: true });
-  if (!calm.matches && location.hash !== '#still') addEventListener('wheel', (ev) => {
-    if (ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; ev.preventDefault();
-    if (!gliding) { pos = goal = scrollY; gliding = true; }
-    const d = ev.deltaY * (ev.deltaMode === 1 ? 34 : ev.deltaMode === 2 ? vh : 1) * pace(pos, 1.9, 1.05, 1.5) * (overText ? 1.3 : 1);
-    if (d * (goal - pos) < 0) goal = pos; goal = clamp(goal + d, 0, root.scrollHeight - vh); goal = clamp(goal, pos - vh * 1.1, pos + vh * 1.1);
-  }, { passive: false });
-  const glide = (dt) => {
-    if (calm.matches) { y = scrollY; return; }
-    if (gliding && Math.abs(scrollY - put) > 3) gliding = false; // keys, touch or the scroll bar took over
-    if (gliding) {
-      const top = vh * dt * pace(pos, 2.1, .72, 1.25) * (overText ? 1.3 : 1); pos += clamp((goal - pos) * (1 - Math.exp(-dt * 8)), -top, top);
-      if (Math.abs(goal - pos) < .3) { pos = goal; gliding = false; } scrollTo(0, pos); put = scrollY; y = pos; return;
+  /* ---- the clock: arrive, see the problem for a moment, then watch it get solved ---- */
+  const scn = { a: sections[live].at[0], b: sections[live].at[0], t: 1, dur: 1, hold: 0, rate: 1, ease: true }, two = $('#two');
+  const HOLD = .85, PLAY = 2.7, TRAVEL = 1.05, FLIGHT = 15;
+  const begin = (b, dur, soft = true) => { scn.a = scn.b; scn.b = b; scn.t = 0; scn.dur = dur; scn.hold = 0; scn.ease = soft; };
+  function play(dt) {
+    const s = sections[live], first = s.at[0], last = s.at[s.at.length - 1];
+    boost *= Math.exp(-dt * 1.5); kick *= Math.exp(-dt * 2.4);
+    if (calm.matches) { const q = s.run ? first : last; scn.a = scn.b = q; scn.t = 1; settled3d = true; return; }
+    const lost = !s.at.includes(scn.b), flying = !scn.ease; let want = 1 + boost * 2.6;
+    if (scn.t < 1) {
+      if (lost) want = flying ? 20 : Math.max(want, 3.4);
+      scn.rate = mix(scn.rate, want, 1 - Math.exp(-dt * (flying ? 3.5 : 7)));
+      scn.t = Math.min(1, scn.t + dt * scn.rate / scn.dur * (flying && !lost ? clamp((1 - scn.t) * 14, .12) : 1)); return;
     }
-    const gap = scrollY - y; if (Math.abs(gap) > vh * 1.8) y = scrollY - Math.sign(gap) * vh * .9; // a jump from the menu lands softly
-    y = Math.abs(scrollY - y) < .3 ? scrollY : mix(y, scrollY, 1 - Math.exp(-dt * 9)); put = scrollY;
-  };
+    scn.rate = mix(scn.rate, want, 1 - Math.exp(-dt * 7)); scn.hold += dt * scn.rate;
+    if (lost) begin(first, TRAVEL);
+    else if (s.run) { if (scn.b === first ? scn.hold > .1 : scn.hold > 1.6) { settled3d = scn.b === last; if (scn.b === first) { scn.rate = .1; begin(last, FLIGHT, false); } else begin(first, 3.2); } }
+    else if (scn.b === first && last !== first) { if (scn.hold > HOLD) begin(last, PLAY); }
+    else settled3d = true;
+  }
 
-  let time = 0, born = 0, tone = -1;
+  let time = 0, born = 0, tone = -1, swing = 0, frozen = false, wake = -1;
   function frame(dt) {
-    const real = dt; dt = Math.min(dt, .05); if (!calm.matches) time += dt; born = Math.min(1, born + dt / 1.6);
-    if (real > .3) { y = scrollY; put = pos = goal = scrollY; gliding = false; } else if (real > .0002) glide(Math.min(real, .12)); // never fall behind on a very slow machine
-    paintText();
-    let i = 0; while (i < keys.length - 2 && y >= keys[i + 1][0]) i++;
-    const [ya, a] = keys[i], [yb, b] = keys[Math.min(i + 1, keys.length - 1)]; let t = clamp((y - ya) / Math.max(1, yb - ya)); if (a === b) t = 0; if (calm.matches) t = Math.round(t);
-    const s0 = states[a], s1 = states[b], run = s1.flat && s0.flat, k = run ? t : ease(t);
+    const real = Math.min(dt, .25); dt = Math.min(dt, .05); if (!calm.matches) time += dt * (1 + boost * 1.3); born = Math.min(1, born + dt / 1.6);
+    if (!frozen) play(real); const { a, b, t } = scn;
+    const s0 = states[a], s1 = states[b], run = s1.flat && s0.flat, k = run && !scn.ease ? t : ease(t);
     load(0, a); load(1, b);
     U.uT.value = run ? 0 : t; U.uTime.value = time; U.uSwirl.value = calm.matches ? 0 : s1.swirl;
     burst *= Math.exp(-dt * 2.6); U.uBurst.value = burst + (calm.matches ? 0 : Math.pow(1 - born, 3) * 3);
     for (const j of [0, 1]) grade.bg[j].copy(ca.set(s0.bg[j])).lerp(cb.set(s1.bg[j]), k);
-    back.material.uniforms.a.value.copy(grade.bg[0]); back.material.uniforms.b.value.copy(grade.bg[1]); U.uFire.value = mix(s0.fire, s1.fire, k); dust.rotation.y = -y / vh * .012 + time * .004; dust.visible = !s1.flat;
+    back.material.uniforms.a.value.copy(grade.bg[0]); back.material.uniforms.b.value.copy(grade.bg[1]); U.uFire.value = mix(s0.fire, s1.fire, k); dust.rotation.y = time * .006; dust.visible = !s1.flat;
     const flat = mix(s0.flat || 0, s1.flat || 0, k); U.uFog.value.set(mix(20, 14, flat), mix(60, 46, flat));
-    const wide = W > 860, narrow = clamp((1.25 - W / H) / .8), pull = 1.09 + narrow * 1.02 * (1 - flat);
-    const cz = mix(s0.cam[2], s1.cam[2], k) * pull, look = mix(s0.look || 0, s1.look || 0, k);
+    const wide = W > 860 || W > H * 1.5, narrow = clamp((1.25 - W / H) / .8), pull = 1.09 + narrow * 1.02 * (1 - flat);
+    const cz = mix(s0.cam[2], s1.cam[2], k) * pull * (wide ? 1 : mix(s0.far || 1, s1.far || 1, k)), look = mix(s0.look || 0, s1.look || 0, k);
     cam.position.set(mix(s0.cam[0], s1.cam[0], k), mix(s0.cam[1], s1.cam[1], k), cz);
     if (flat > .5) cam.lookAt(0, 0, cz - 10); else cam.lookAt(0, mix(look, 0, flat), mix(0, cz - 10, flat));
-    const off = 1 - flat; cam.setViewOffset(W, H, wide ? -W * .215 * off : 0, wide ? 0 : H * .2 * off, W, H); back.material.uniforms.c.value.set(wide ? .5 + .215 * off : .5, wide ? .5 : .5 + .215 * off);
+    const off = 1 - flat; cam.setViewOffset(W, H, wide ? -W * .215 * off : 0, wide ? 0 : H * (.2 + mix(s0.lift || 0, s1.lift || 0, k)) * off, W, H); back.material.uniforms.c.value.set(wide ? .5 + .215 * off : .5, wide ? .5 : .5 + .215 * off);
     cam.updateProjectionMatrix();
+    swing = mix(swing, kick, 1 - Math.exp(-dt * 4));
     sm.x = mix(sm.x, near ? ptr.x : 0, 1 - Math.exp(-dt * 3)); sm.y = mix(sm.y, near ? ptr.y : 0, 1 - Math.exp(-dt * 3));
-    world.rotation.set(mix(s0.spin[0], s1.spin[0], k) - sm.y * .1 * off, mix(s0.spin[1], s1.spin[1], k) + (sm.x * .22 + Math.sin(time * .25) * .06) * off, 0); world.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+    world.rotation.set(mix(s0.spin[0], s1.spin[0], k) - sm.y * .1 * off, mix(s0.spin[1], s1.spin[1], k) + (sm.x * .22 + Math.sin(time * .32) * .1 + swing * .14) * off, 0); world.updateMatrixWorld(true); cam.updateMatrixWorld(true);
     ray.setFromCamera(ptr, cam); inv.copy(world.matrixWorld).invert(); U.uRo.value.copy(ray.ray.origin).applyMatrix4(inv); U.uRd.value.copy(ray.ray.direction).transformDirection(inv);
     U.uPush.value = mix(U.uPush.value, near && !calm.matches ? .85 : 0, 1 - Math.exp(-dt * 5));
     names.visible = flat > .02; world.scale.set(wide ? 1 : mix(1, .56, flat), wide ? 1 : mix(1, .56, flat), 1); names.children.forEach((m) => { m.material.opacity = clamp((flat - .6) * 3) * clamp((cz - m.position.z - 2.8) / 2.4) * clamp((17 - (cz - m.position.z)) / 6); });
+    const v0 = PLACED.has(a) ? 1 : 0, v1 = PLACED.has(b) ? 1 : 0, near2 = clamp(mix(v0, v1, k) * 3 - 2); towns.visible = near2 > .01; if (towns.visible) towns.children.forEach((q, i) => { q.material.opacity = near2 * (i < 2 ? .92 * (1 - (b === 25 ? clamp(t * 3) : 0)) : .92); });
+    if (live === 0) { const w = calm.matches || b > 1 ? 1 : .28 + .72 * ease(a === 1 ? 1 : b === 1 ? clamp(t * 1.4) : 0); if (Math.abs(w - wake) > .004) { wake = w; two.style.opacity = w; } }
     const l = mix(s0.light || 0, s1.light || 0, k) > .5 ? 1 : 0; if (l !== tone) { tone = l; root.dataset.tone = l ? 'light' : 'dark'; }
     // the label that points at the thing that's wrong, then right
     const on = t < .5 ? s0 : s1, w = t < .5 ? clamp(1 - t * 7) : clamp((t - .86) * 7), tg = on.tag;
@@ -194,7 +214,8 @@ async function start() {
     bloom.strength = mix(s0.fire ? .4 : .1, s1.fire ? .4 : .1, k);
     bloom.enabled = glow; comp.render();
   }
-  window.__at = (py, secs = 3) => { scrollTo(0, py); y = py; born = 1; time = secs; frame(.0001); };
+  window.__at = (i, a, b, t, secs = 3) => { show(i); frozen = true; Object.assign(scn, { a, b, t }); born = 1; time = secs; boost = kick = 0; frame(.0001); };
+  window.__scn = scn;
   root.dataset.ready = '';
   if (location.hash === '#still') return;
   // keep it smooth on weaker machines: a little less sharpness at a time, then the glow. If none of it helps, put it all back.

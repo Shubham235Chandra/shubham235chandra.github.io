@@ -22,12 +22,12 @@
 :root{color-scheme:dark;--ink:#FFFFFF;--soft:rgba(255,255,255,.86);--solid:#FFFFFF;--on:#111317;--p:0}
 :root[data-tone=light]{--ink:#10141A;--soft:rgba(16,20,26,.84);--solid:#10141A;--on:#FFFFFF}
 *{box-sizing:border-box;min-width:0}
-html{background:#0E1013;scroll-behavior:auto}
+html{background:#0E1013;scroll-behavior:auto;scroll-snap-type:y mandatory}
 body{margin:0;color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;transition:color .2s}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2{font-family:'Schibsted Grotesk',Inter,sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
 h2{font-size:clamp(2.3rem,4.5vw,4.5rem)}
-h2 span{display:inline-block;transform-origin:50% 100%;will-change:transform}
+h2 span{display:inline-block;transform-origin:50% 100%}
 p{margin:0;text-wrap:pretty}a{color:inherit}
 .btn{font:600 17px/1 Inter,system-ui,sans-serif;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:12px;border:0;background:var(--solid);color:var(--on);text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
 .btn:active{transform:scale(.97)}.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -56,15 +56,26 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px}
 #tag::after{content:'';position:absolute;left:-1px;bottom:10px;width:2px;height:34px;background:#fff}
 #tag b{position:absolute;left:0;bottom:44px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#111317;font-size:16px;font-weight:600;padding:9px 14px;border-radius:10px}
 #tag[data-bad="1"]::before{background:#FF4A22}
-section{position:relative;height:240vh;height:240lvh}
+section{position:relative;height:100vh;height:100lvh;scroll-snap-align:start;scroll-snap-stop:always}
 .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:90px clamp(18px,4vw,56px) 56px;pointer-events:none}
 .pin>div{max-width:min(600px,41vw)}.pin a,.pin button{pointer-events:auto}
 .who{font:700 clamp(1.25rem,1.9vw,1.75rem)/1.2 'Schibsted Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin-bottom:16px}
 .txt{margin-top:22px;font-size:clamp(1.1rem,1.45vw,1.35rem);line-height:1.48;color:var(--soft);max-width:min(30em,34vw)}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+/* chapters change in place: old words leave at once, new words tip up from the side you are heading to */
+html[data-paged],[data-paged] body{touch-action:pan-x pinch-zoom}
+[data-paged] .pin{position:fixed;inset:0 0 auto;opacity:0;visibility:visible;transition:opacity .2s linear}
+[data-paged] .pin a,[data-paged] .pin button{pointer-events:none}
+[data-paged] [data-live] .pin{opacity:1;transition:opacity .25s linear .12s}
+[data-paged] [data-live] .pin a,[data-paged] [data-live] .pin button{pointer-events:auto}
+[data-paged] h2 span{opacity:0;transform:perspective(6em) translateY(calc(var(--dir,1)*.55em)) rotateX(calc(var(--dir,1)*-70deg));transition:opacity 0s .2s,transform 0s .2s}
+[data-paged] [data-live] h2 span{opacity:1;transform:none;transition:opacity .35s ease-out calc(.12s + var(--i)*26ms),transform .6s cubic-bezier(.2,.9,.25,1) calc(.12s + var(--i)*26ms)}
+[data-paged] [data-soft]{opacity:0;transform:translateY(calc(var(--dir,1)*18px));transition:opacity 0s .2s,transform 0s .2s}
+[data-paged] [data-live] [data-soft]{opacity:1;transform:none;transition:opacity .4s ease-out calc(.22s + var(--i)*70ms),transform .6s cubic-bezier(.2,.9,.25,1) calc(.22s + var(--i)*70ms)}
+@media (prefers-reduced-motion:reduce){[data-paged] h2 span,[data-paged] [data-soft]{transform:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:860px){.txt{max-width:36em}.pin{justify-content:flex-end;padding-bottom:44px}.pin>div{max-width:none}#rail{display:none}h2{font-size:clamp(2rem,8.6vw,3.2rem)}.txt{margin-top:14px;font-size:1.05rem}.who{font-size:19px;margin-bottom:8px}#tag b{font-size:15px}
-#bar{display:block;position:fixed;z-index:4;left:0;bottom:0;height:4px;width:100%;background:currentColor;transform-origin:0 0;transform:scaleX(var(--p))}}
+#bar{display:block;position:fixed;z-index:4;left:0;bottom:0;height:4px;width:100%;background:currentColor;transform-origin:0 0;transform:scaleX(var(--p));transition:transform .4s}}
 </style>
 <header><a class="me" href="#top">Shubham Chandra</a><a class="btn" href="#contact">Work with me</a></header>
 <nav id="rail" aria-label="Chapters"></nav><div id="bar" aria-hidden="true"></div>
@@ -80,7 +91,7 @@ section{position:relative;height:240vh;height:240lvh}
 <section id="top" data-at="0,1" data-name="Start"><div class="pin"><div>
 <h1><span>They bought the AI.</span><span id="two">I make it work.</span></h1>
 <p class="txt">The deal gets the headlines. Then Monday comes, and someone has to make the AI do the job it was bought for. That someone is Shubham Chandra, Chief AI Architect.</p>
-</div><div class="cue"><svg aria-hidden="true" width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v18M3 14l7 7 7-7"/></svg>Scroll to wake it up</div></div></section>
+</div><div class="cue"><svg aria-hidden="true" width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v18M3 14l7 7 7-7"/></svg>Scroll to see it at work</div></div></section>
 
 <section id="qad" data-at="2,3" data-name="QAD"><div class="pin"><div>
 <p class="who" data-soft>QAD and Kavida.ai</p><h2 data-words>The parts are late. The factory never finds out.</h2>
@@ -118,21 +129,29 @@ section{position:relative;height:240vh;height:240lvh}
 <p class="who" data-soft>Chatbots</p><h2 data-words>A good chatbot knows when to say “I don’t know.”</h2>
 <p class="txt" data-soft>Plenty of chatbots can talk. The ones people come back to get to the point, show where the answer came from and admit it when they aren’t sure. Many have been built exactly that way, for some of the most demanding companies in the world.</p></div></div></section>
 
-<style>#companies{height:480vh}#companies .pin{justify-content:flex-end}#companies .pin::before{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(13,15,18,.9))}#companies .pin>div{position:relative}#companies h2{font-size:clamp(2.2rem,4vw,4rem)}#companies .txt{margin-top:10px}@media(min-width:861px){#companies .pin{padding-bottom:34px}#companies .pin>div,#companies .txt{max-width:80vw}}.txt+.txt{margin-top:14px}</style>
+<style>#companies .pin{justify-content:flex-end}#companies .pin::before{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(13,15,18,.9))}#companies .pin>div{position:relative}#companies h2{font-size:clamp(2.2rem,4vw,4rem)}#companies .txt{margin-top:10px}@media(min-width:861px){#companies .pin{padding-bottom:34px}#companies .pin>div,#companies .txt{max-width:80vw}}.txt+.txt{margin-top:14px}</style>
 <section id="companies" data-at="16,17" data-run="1" data-name="Companies"><div class="pin"><div><h2 data-words>You already know these names.</h2>
 <p class="sr">QAD, LogicMonitor, Motorola Solutions, Morgan Stanley, BNY, Edward Jones, Atlassian, Danone, Fox, Warner Bros. Discovery, Catchpoint and ZEMA Global.</p></div></div></section>
 
 <section id="about" data-at="20,21" data-name="Shubham"><div class="pin"><div><h2 data-words>Hi, I’m Shubham.</h2>
-<p class="txt" data-soft>Every story here began the same way: a company with a big idea for AI, and no clear way to make it real. Closing that gap has been the work for more than ten years. Done well, people forget the technology and simply have a better day.</p>
-<p class="txt" data-soft>Behind it is a master’s degree from the University at Buffalo, The State University of New York (SUNY), with certifications from AWS, Anthropic, Snowflake and PMI.</p></div></div></section>
+<p class="txt" data-soft>Every story here began the same way: a company with a big idea for AI, and no clear way to make it real. Closing that gap has been the work for more than ten years, on factory floors, on Wall Street, in television, and at the other end of an emergency call.</p>
+<p class="txt" data-soft>The rule has never changed. If people are still talking about the technology, there is more to do. When they stop noticing it and simply have a better day, the job is done.</p></div></div></section>
 
-<style>#contact{height:140vh}#contact .pin>div{max-width:min(720px,52vw)}#contact h2{font-size:clamp(2.7rem,6.2vw,6.4rem)}#contact .links{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:26px;font-weight:600}#contact .links a{padding:10px 0}.note{margin-top:14px;font-size:15px;color:var(--soft)}@media(max-width:860px){#contact .pin>div{max-width:none}}</style>
-<section id="contact" data-at="22" data-name="Contact"><div class="pin"><div><h2 data-words>Is your AI doing its job yet?</h2>
-<p class="txt" data-soft>If the honest answer is “not really”, let’s talk. Consulting is worldwide, and so are the seminars.</p>
+<style>@media(max-width:860px){#education .pin::before{content:'';position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,rgba(6,18,26,.92) 22%)}#education .pin>div{position:relative}}#education strong{font-weight:650;color:var(--ink)}@media(min-width:861px){#education .txt{max-width:min(33em,39vw);font-size:clamp(1.05rem,1.35vw,1.28rem)}}</style>
+<section id="education" data-at="26" data-name="Education"><div class="pin"><div><h2 data-words>Always in a classroom.</h2>
+<p class="txt" data-soft>First came a master’s degree in Data Science and Artificial Intelligence from the <strong>University at Buffalo, The State University of New York (SUNY)</strong>. Then came the kind of studying that never really ends.</p>
+<p class="txt" data-soft><strong>AWS</strong> has certified the architecture and the generative AI. <strong>Anthropic</strong> has certified the work with Claude. <strong>Snowflake</strong> has signed off on the data, and <strong>PMI</strong> on the discipline it takes to deliver.</p>
+<p class="txt" data-soft>And when there is nothing left to study, there is a seminar to give, where AI is explained in plain words to the people who will live with it.</p></div></div></section>
+
+<style>#contact .pin>div{max-width:min(720px,52vw)}@media(min-width:861px){#contact .txt{max-width:min(31em,37vw)}}#contact h2{font-size:clamp(2.7rem,6.2vw,6.4rem)}#contact .links{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:26px;font-weight:600}#contact .links a{padding:10px 0}.note{margin-top:14px;font-size:15px;color:var(--soft)}@media(max-width:860px){#contact .pin>div{max-width:none}}</style>
+<section id="contact" data-at="22,25" data-name="Contact"><div class="pin"><div><h2 data-words>Is your AI doing its job yet?</h2>
+<p class="txt" data-soft>So much of the world’s AI begins here, in Silicon Valley. Whether it ever works for you is decided inside your own company. If the honest answer is “not really”, let’s talk. Consulting is worldwide, and so are the seminars.</p>
 <div class="row" data-soft><a class="btn" href="mailto:shubhamchandracaio@gmail.com">shubhamchandracaio@gmail.com</a><button class="btn line" type="button" data-copy="shubhamchandracaio@gmail.com">Copy address</button></div>
 <div class="links" data-soft><a href="https://www.linkedin.com/in/shubhamchandracaio/">LinkedIn</a><a href="https://github.com/Shubham235Chandra">GitHub</a><a href="https://twitter.com/imbidexter">X</a></div>
 <p class="note" data-soft>The 3D scenes are illustrations, not client data.</p></div></div></section>
+<style>@media(max-height:660px) and (min-width:861px){#contact h2{font-size:clamp(2.4rem,4.7vw,4.4rem)}#contact .row{margin-top:20px}#contact .links{margin-top:14px}}
+@media(max-height:480px){.pin,#top .pin{padding:64px 24px 18px}.pin>div,#top .pin>div,#contact .pin>div{max-width:56vw}h2,#contact h2{font-size:1.75rem}#top h1{font-size:2.4rem}.txt,#education .txt{font-size:.9rem;line-height:1.4;margin-top:8px}.txt+.txt{margin-top:7px}.cue,.note{display:none}#contact .row{margin-top:12px}#contact .links{margin-top:4px}.btn{min-height:44px;font-size:15px;padding:0 16px}}</style>
 </main>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
