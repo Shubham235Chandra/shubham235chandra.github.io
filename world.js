@@ -25,5 +25,5 @@ swirl:.2,fire:1,tag:["The exact line",[1.5,1.4,.8],0]},{...S(r,i,!1),bg:["#0B556
 C"],cam:[0,0,7],spin:[0,0],swirl:1.2,flat:1,fire:1},{...G(r,i),bg:["#1B2A4A","#04060C"],cam:[0,0,-64],spin:[0,0],swirl:0,flat:1,fire:1},{...H(r,i,!1),bg:["#2B3547","#0709\
 0E"],cam:[0,0,14.4],spin:[0,0],swirl:1,fire:.6},{...H(r,i,!0),bg:["#2A3F63","#070B14"],cam:[0,0,13.6],spin:[0,1.6],swirl:.1,fire:1},{...K(r,i,e,n.grid),bg:["#24477F","#06\
 0D1C"],cam:[0,.1,13.8],spin:[.02,-.22],swirl:1,fire:0},{...K(r,i,e,n.grid),bg:["#2A5291","#081224"],cam:[0,.1,13.2],spin:[.02,.16],swirl:0,fire:0},{...t,bg:["#22365E","#0\
-60913"],cam:[0,.1,14],spin:[.1,-2.1],swirl:.9,fire:1},{...j(r,i,!1),bg:["#143C74","#040E20"],cam:[.25,.8,17],spin:[.1,-.2],swirl:1,fire:.5,tag:["Every step by hand",[-.3,
-.85,-.2],1]},{...j(r,i,!0),bg:["#1B5AA8","#071A38"],cam:[.2,.7,16.4],spin:[.08,.16],swirl:.15,fire:1,tag:["AI and its agents, end to end",[-.5,2.9,.2],0]}]}export{P as build};
+60913"],cam:[0,.1,14],spin:[.1,-2.1],swirl:.9,fire:1},{...j(r,i,!1),bg:["#143C74","#040E20"],cam:[.35,.8,18.8],spin:[.1,-.2],swirl:1,fire:.5,tag:["Every step by hand",[-.3,
+.85,-.2],1]},{...j(r,i,!0),bg:["#1B5AA8","#071A38"],cam:[.3,.7,18.4],spin:[.08,.16],swirl:.15,fire:1,tag:["AI and its agents, end to end",[-.5,2.9,.2],0]}]}export{P as build};
