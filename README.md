@@ -16,7 +16,6 @@ scenes1-3.js      the scenes for each company
 world.js          the order, colors and labels of the scenes
 data.js           turns the photo into the 3D portrait
 assets/           photos and the sharing image
-docs/             resume PDF
 ```
 
 ## Run it on your computer
