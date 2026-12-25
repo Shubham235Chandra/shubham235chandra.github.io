@@ -5,9 +5,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadData } from './data.js';
-import { build } from './world.js?v=6';
+import { build } from './world.js?v=7';
 import { stops } from './scenes3.js';
-import { places } from './valley.js?v=6';
+import { places } from './valley.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -23,7 +23,6 @@ $$('.pin').forEach((el) => $$('[data-soft]', el).forEach((q, i) => q.style.setPr
 const sections = $$('section[data-at]').map((el) => ({ el, at: el.dataset.at.split(',').map(Number), run: !!el.dataset.run, name: el.dataset.name }));
 const rail = $('#rail'), bar = $('#bar');
 sections.forEach((s) => { const a = document.createElement('a'); a.href = '#' + s.el.id; a.innerHTML = `<span>${s.name}</span>`; rail.append(a); s.link = a; });
-root.dataset.paged = '';
 
 let live = -1, boost = 0, kick = 0, settled3d = false;
 const top = (i) => sections[i].el.offsetTop, nearest = () => { let b = 0; sections.forEach((s, i) => { if (Math.abs(s.el.offsetTop - scrollY) < Math.abs(top(b) - scrollY)) b = i; }); return b; };
@@ -67,7 +66,8 @@ addEventListener('keydown', (ev) => {
   if (to === undefined) return; ev.preventDefault(); if (!ev.repeat || performance.now() - turned > 500) { turned = performance.now(); push(.5 * Math.sign(to - live)); go(to); }
 });
 document.addEventListener('focusin', (ev) => { const i = sections.findIndex((s) => s.el.contains(ev.target)); if (i >= 0) go(i); });
-show(nearest());
+const asked = sections.findIndex((s) => '#' + s.el.id === location.hash);
+if (asked > 0) go(asked); else show(nearest());
 
 $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = b.dataset.copy; } setTimeout(() => { b.textContent = 'Copy address'; }, 2200); }));
 
