@@ -87,7 +87,7 @@ copy(ue.ray.direction).transformDirection(pe),d.uPush.value=n(d.uPush.value,N&&!
 T),1),ee.children.forEach(A=>{A.material.opacity=f((T-.6)*3)*f((J-A.position.z-2.8)/2.4)*f((17-(J-A.position.z))/6)});const he=n(l.light||0,p.light||0,C)>.5?1:0;he!==Pe&&
 (Pe=he,$.dataset.tone=he?"light":"dark");const Le=h<.5?l:p,ze=h<.5?f(1-h*7):f((h-.86)*7),K=Le.tag;if(K&&ze>.01){de.set(...K[1]).applyMatrix4(v.matrixWorld).project(u);const A=f(
 (de.x+1)/2*w,120,w-130),_e=f((1-de.y)/2*y,G?142:160,y-60);Te.textContent!==K[0]&&(Te.textContent=K[0]),ae.dataset.bad=K[2],ae.style.transform=`translate(${A.toFixed(1)}px\
-,${_e.toFixed(1)}px)`,ae.style.opacity=ze}else ae.style.opacity=0;ce.strength=n(l.fire?.4:.1,p.fire?.4:.1,C),j<2?H.render():m.render(P,u)}if(window.__at=(t,o=3)=>{scrollTo(
+,${_e.toFixed(1)}px)`,ae.style.opacity=ze}else ae.style.opacity=0;ce.strength=n(l.fire?.4:.1,p.fire?.4:.1,C),ce.enabled=j<2,H.render()}if(window.__at=(t,o=3)=>{scrollTo(
 0,t),x=t,oe=1,X=o,Re(1e-4)},$.dataset.ready="",location.hash==="#still")return;let Fe=performance.now(),ne=0,ve=0;const Se=t=>{const o=(t-Fe)/1e3;Fe=t,document.hidden||Re(
 o),o<.2&&++ve>40&&(ne=n(ne,o,.04),ne>.027&&j<4&&ve>110&&(j++,ve=45,ne=.016,j===1&&(S=Math.min(S,1),te()),j>2&&(S=Math.max(.6,S*.75),te()))),requestAnimationFrame(Se)};requestAnimationFrame(
 Se)}Xe().catch(e=>{console.error(e),$.dataset.flat=""});
