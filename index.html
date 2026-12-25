@@ -1,373 +1,136 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tone="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shubham Chandra — AI Product &amp; Platform Leader</title>
-  <meta name="description" content="Shubham Chandra builds AI products that make it to production and stay there. Thirteen years of data and AI systems at scale across Morgan Stanley, Warner Bros. Discovery, Fox, and EPAM Systems.">
-  <meta property="og:title" content="Shubham Chandra — AI Product & Platform Leader">
-  <meta property="og:description" content="AI products that ship, scale, and get measured. GenAI platforms, data products, production ML.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://shubham235chandra.github.io/">
-  <meta property="og:image" content="https://shubham235chandra.github.io/assets/shubham-portrait.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23060B14'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Georgia' text-anchor='middle' fill='%234FD6FF'%3ES%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Shubham Chandra",
-    "url": "https://shubham235chandra.github.io/",
-    "jobTitle": "AI Product & Platform Leader",
-    "alumniOf": ["University at Buffalo, SUNY"],
-    "sameAs": [
-      "https://github.com/Shubham235Chandra",
-      "https://www.linkedin.com/in/shubhamchandraai/",
-      "https://twitter.com/imbidexter"
-    ]
-  }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shubham Chandra, Chief AI Architect</title>
+<meta name="description" content="They bought the AI. I make it work. See how Shubham Chandra, Chief AI Architect, turns AI into something companies rely on every day.">
+<link rel="canonical" href="https://shubham235chandra.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#060913">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shubham235chandra.github.io/">
+<meta property="og:title" content="Shubham Chandra, Chief AI Architect">
+<meta property="og:description" content="They bought the AI. I make it work.">
+<meta property="og:image" content="https://shubham235chandra.github.io/assets/shubham-portrait.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Schibsted+Grotesk:wght@600..900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#FFFFFF;--soft:rgba(255,255,255,.86);--solid:#FFFFFF;--on:#111317;--p:0}
+:root[data-tone=light]{--ink:#10141A;--soft:rgba(16,20,26,.84);--solid:#10141A;--on:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+html{background:#0E1013;scroll-behavior:auto}
+body{margin:0;color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;transition:color .2s}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2{font-family:'Schibsted Grotesk',Inter,sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.3rem,4.5vw,4.5rem)}
+h2 span{display:inline-block;transform-origin:50% 100%;will-change:transform}
+p{margin:0;text-wrap:pretty}a{color:inherit}
+.btn{font:600 17px/1 Inter,system-ui,sans-serif;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:12px;border:0;background:var(--solid);color:var(--on);text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
+.btn:active{transform:scale(.97)}.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
+<canvas id="stage" aria-hidden="true"></canvas>
 
-  <a class="skip-link" href="#profile">Skip to content</a>
+<style>
+header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(18px,4vw,56px);pointer-events:none}
+header>*{pointer-events:auto}
+header .me{font:800 20px/1 'Schibsted Grotesk',Inter,sans-serif;letter-spacing:-.02em;text-decoration:none;padding:12px 0}
+header .btn{min-height:44px;padding:0 18px;font-size:16px}
+#rail{position:fixed;z-index:4;right:clamp(10px,1.6vw,24px);top:50%;transform:translateY(-50%);display:grid}
+#rail a{display:flex;justify-content:flex-end;align-items:center;gap:10px;height:30px;width:44px;text-decoration:none;font-weight:600;font-size:15px}
+#rail a::after{content:'';flex:none;width:16px;height:3px;border-radius:2px;background:currentColor;opacity:.45;transition:width .25s,opacity .25s}
+#rail a[data-on]::after{width:34px;opacity:1}
+#rail span{position:absolute;right:56px;white-space:nowrap;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none;background:var(--solid);color:var(--on);padding:5px 10px;border-radius:8px}
+#rail a:hover span,#rail a:focus-visible span{opacity:1;transform:none}
+#bar{display:none}
+#tag{position:fixed;z-index:2;left:0;top:0;opacity:0;pointer-events:none;will-change:transform}
+#tag::before{content:'';position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#1FC77E;box-shadow:0 0 0 5px rgba(255,255,255,.5)}
+#tag::after{content:'';position:absolute;left:-1px;bottom:10px;width:2px;height:34px;background:#fff}
+#tag b{position:absolute;left:0;bottom:44px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#111317;font-size:16px;font-weight:600;padding:9px 14px;border-radius:10px}
+#tag[data-bad="1"]::before{background:#FF4A22}
+section{position:relative;height:240vh;height:240lvh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:90px clamp(18px,4vw,56px) 56px;pointer-events:none}
+.pin>div{max-width:min(600px,41vw)}.pin a,.pin button{pointer-events:auto}
+.who{font:700 clamp(1.25rem,1.9vw,1.75rem)/1.2 'Schibsted Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin-bottom:16px}
+.txt{margin-top:22px;font-size:clamp(1.1rem,1.45vw,1.35rem);line-height:1.48;color:var(--soft);max-width:min(30em,34vw)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){.txt{max-width:36em}.pin{justify-content:flex-end;padding-bottom:44px}.pin>div{max-width:none}#rail{display:none}h2{font-size:clamp(2rem,8.6vw,3.2rem)}.txt{margin-top:14px;font-size:1.05rem}.who{font-size:19px;margin-bottom:8px}#tag b{font-size:15px}
+#bar{display:block;position:fixed;z-index:4;left:0;bottom:0;height:4px;width:100%;background:currentColor;transform-origin:0 0;transform:scaleX(var(--p))}}
+</style>
+<header><a class="me" href="#top">Shubham Chandra</a><a class="btn" href="#contact">Work with me</a></header>
+<nav id="rail" aria-label="Chapters"></nav><div id="bar" aria-hidden="true"></div>
+<div id="tag" aria-hidden="true"><b></b></div>
 
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a class="brand" href="#top" aria-label="Shubham Chandra — home">
-        <span class="brand-mark" aria-hidden="true">S∙C</span>
-        <span class="brand-name">Shubham Chandra</span>
-      </a>
-      <nav aria-label="Primary">
-        <ul class="nav-links">
-          <li><a href="#profile">Profile</a></li>
-          <li><a href="#expertise">Expertise</a></li>
-          <li><a href="#building">Building</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#credentials">Credentials</a></li>
-        </ul>
-      </nav>
-      <a class="nav-cta" href="#contact">Get in touch</a>
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
-        <span></span><span></span>
-      </button>
-    </div>
-    <div class="mobile-menu" id="mobileMenu" hidden>
-      <a href="#profile">Profile</a>
-      <a href="#expertise">Expertise</a>
-      <a href="#building">Building</a>
-      <a href="#projects">Projects</a>
-      <a href="#credentials">Credentials</a>
-      <a href="#contact">Get in touch</a>
-    </div>
-  </header>
+<main>
+<style>
+#top h1{font-size:clamp(3rem,6.3vw,6.6rem);letter-spacing:-.045em;line-height:.95}#top h1 span{display:block}#top .pin>div{max-width:min(820px,56vw)}
+.cue{position:absolute;left:clamp(18px,4vw,56px);bottom:32px;font-weight:600;font-size:17px;display:flex;gap:10px;align-items:center}
+.cue svg{animation:drop 1.6s ease-in-out infinite}@keyframes drop{50%{transform:translateY(6px)}}
+@media(max-width:860px){#top .pin>div{max-width:none}#top h1{font-size:clamp(2.6rem,12.4vw,5rem)}#top .pin{padding-bottom:96px}}
+</style>
+<section id="top" data-at="0,1" data-name="Start"><div class="pin"><div>
+<h1><span>They bought the AI.</span><span id="two">I make it work.</span></h1>
+<p class="txt">The deal gets the headlines. Then Monday comes, and someone has to make the AI do the job it was bought for. That someone is Shubham Chandra, Chief AI Architect.</p>
+</div><div class="cue"><svg aria-hidden="true" width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v18M3 14l7 7 7-7"/></svg>Scroll to wake it up</div></div></section>
 
-  <main id="top">
+<section id="qad" data-at="2,3" data-name="QAD"><div class="pin"><div>
+<p class="who" data-soft>QAD and Kavida.ai</p><h2 data-words>Twenty parts are missing. Nobody has to chase them.</h2>
+<p class="txt" data-soft>The bad news is buried in a supplier’s email. The AI reads it, works out what it means for the factory and fixes the order. All a person has to do is say yes. QAD bought Kavida.ai for moments like this, and now the two are becoming one product.</p></div></div></section>
 
-    <!-- ============ HERO ============ -->
-    <section class="hero" aria-label="Introduction">
-      <canvas id="sky" aria-hidden="true"></canvas>
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">AI Product &amp; Platform Leadership</p>
-          <h1 class="hero-name">Shubham<br>Chandra</h1>
-          <p class="hero-thesis">I build AI products that make it to production — <em>and stay there.</em></p>
-          <p class="hero-sub">Thirteen years of data and AI systems at scale: from the first user problem, to the architecture review, to the metrics dashboard that proves it worked.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects">View work</a>
-            <a class="btn btn-ghost" href="mailto:shubhamchandrapm@gmail.com">Contact</a>
-            <div class="hero-social">
-              <a href="https://github.com/Shubham235Chandra" target="_blank" rel="noopener" aria-label="GitHub">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.68 1.25 3.34.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.14c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-              </a>
-              <a href="https://www.linkedin.com/in/shubhamchandraai/" target="_blank" rel="noopener" aria-label="LinkedIn">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
-              </a>
-            </div>
-          </div>
-        </div>
-        <div class="hero-visual">
-          <div class="portrait-frame">
-            <img src="assets/shubham-portrait.jpg" alt="Portrait of Shubham Chandra" width="440" height="440" fetchpriority="high">
-          </div>
-        </div>
-      </div>
-      <div class="hero-foot">
-        <p class="hero-foot-label">13 years across</p>
-        <ul class="hero-logos" aria-label="Companies worked with">
-          <li>Morgan Stanley</li>
-          <li>Warner Bros. Discovery</li>
-          <li>Fox</li>
-          <li>EPAM Systems</li>
-        </ul>
-      </div>
-    </section>
+<section id="logicmonitor" data-at="4,5" data-name="LogicMonitor"><div class="pin"><div>
+<p class="who" data-soft>LogicMonitor and Catchpoint</p><h2 data-words>“Is it us, or is it the internet?”</h2>
+<p class="txt" data-soft>Every tech team has lost a night to that question. LogicMonitor could see the servers. Catchpoint could see the internet. Together, they have the answer before a customer has to ask. The $250M+ deal that joined them came together three months sooner.</p></div></div></section>
 
-    <!-- ============ EXECUTIVE PROFILE ============ -->
-    <section class="section" id="profile">
-      <div class="section-inner split">
-        <div class="split-main">
-          <p class="eyebrow">Executive profile</p>
-          <h2>Most AI features die between the demo and the roadmap.</h2>
-          <p class="lede">Not because the model was weak — because nobody designed for retrieval quality, evaluation, cost, latency, and adoption from day one. Building for that gap, turning AI from a prototype into a product capability, is my job.</p>
-          <p>Over thirteen years I've built data and AI systems at scale for Morgan Stanley, Warner Bros. Discovery, Fox, and EPAM Systems — leading cross-functional teams from 0→1 launches through 1→n hardening. Much of that production work lives behind NDAs, so this site shows my thinking, my toolkit, and what I build in the open.</p>
-          <p>I hold a Master's in Data Science from the University at Buffalo, SUNY, and a Bachelor's in Computer Science Engineering. The PMP on my wall and the evaluation pipelines in my repos are the same instinct: outcomes you can audit, not demos you can only applaud.</p>
-          <ul class="fact-row" aria-label="Key facts">
-            <li><span class="fact-num">13y</span><span class="fact-label">Data &amp; AI at scale</span></li>
-            <li><span class="fact-num">4</span><span class="fact-label">Enterprise employers</span></li>
-            <li><span class="fact-num">5</span><span class="fact-label">Professional certifications</span></li>
-            <li><span class="fact-num">0→1</span><span class="fact-label">to 1→n delivery</span></li>
-          </ul>
-        </div>
-        <figure class="split-aside">
-          <img src="assets/shubham-campus.jpg" alt="Shubham Chandra at the University at Buffalo campus" loading="lazy" width="560" height="746">
-          <figcaption>University at Buffalo, SUNY — where the data obsession got a degree.</figcaption>
-        </figure>
-      </div>
-    </section>
+<section id="hyperyou" data-at="6,7" data-name="HyperYou and Motorola Solutions"><div class="pin"><div>
+<p class="who" data-soft>HyperYou and Motorola Solutions</p><h2 data-words>The real emergency gets through.</h2>
+<p class="txt" data-soft>Someone is calling about a blocked driveway. Someone else smells smoke. HyperYou’s AI takes the first call, so a person is free to take the second. Motorola Solutions saw what that was worth, and bought the company.</p></div></div></section>
 
-    <!-- ============ PRINCIPLES ============ -->
-    <section class="section section-alt" id="principles">
-      <div class="section-inner">
-        <p class="eyebrow">How I think about AI products</p>
-        <h2>Positions I'll defend in any architecture review.</h2>
-        <div class="principle-grid">
-          <article class="principle">
-            <h3>A chatbot is not an AI strategy.</h3>
-            <p>Strategy starts with a user problem worth solving and an honest call on whether AI is the cheapest reliable way to solve it. The interface comes last.</p>
-          </article>
-          <article class="principle">
-            <h3>Data quality <em>is</em> the AI strategy.</h3>
-            <p>Retrieval, grounding, and evaluation are only as good as the data platform underneath. Fix the pipeline before you tune the prompt.</p>
-          </article>
-          <article class="principle">
-            <h3>Evaluation before scale.</h3>
-            <p>If you can't measure whether the system got better, you can't ship it twice. Evals, guardrails, and cost budgets are designed in — never bolted on.</p>
-          </article>
-          <article class="principle">
-            <h3>The demo-to-production gap is organizational.</h3>
-            <p>Closing it takes product direction, platform architecture, and change management moving together. That intersection is where I work.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+<section id="morgan-stanley" data-at="8,9" data-name="Morgan Stanley"><div class="pin"><div>
+<p class="who" data-soft>Morgan Stanley</p><h2 data-words>One zero too many, caught in time.</h2>
+<p class="txt" data-soft>On Wall Street, a wrong number gets more expensive every hour it goes unnoticed. This AI knows what a normal day looks like, so the odd one out shows up in minutes. It also takes on up to 40% of the manual work, which gives people a good part of their day back.</p></div></div></section>
 
-    <!-- ============ EXPERTISE ============ -->
-    <section class="section" id="expertise">
-      <div class="section-inner">
-        <p class="eyebrow">Where I spend my time</p>
-        <h2>Three jobs, one operating loop.</h2>
-        <div class="pillar-grid">
-          <article class="pillar">
-            <p class="pillar-tag">Product direction</p>
-            <h3>Decide what deserves to exist.</h3>
-            <p>User problems worth solving with AI, ruthless prioritization, and honest calls on what ships versus what stays in the lab. Business goals first; model choices follow.</p>
-            <ul class="chip-row">
-              <li>Use-case discovery</li><li>AI product strategy</li><li>Roadmaps</li><li>Stakeholder alignment</li>
-            </ul>
-          </article>
-          <article class="pillar">
-            <p class="pillar-tag">Platform architecture</p>
-            <h3>Design systems that survive contact with users.</h3>
-            <p>GenAI platforms on Bedrock and Snowflake Cortex, RAG and agent architectures, data platforms, evaluation pipelines, and the cost and latency budgets that keep them honest.</p>
-            <ul class="chip-row">
-              <li>RAG &amp; agents</li><li>Evaluation pipelines</li><li>Data platforms</li><li>Cost &amp; latency budgets</li>
-            </ul>
-          </article>
-          <article class="pillar">
-            <p class="pillar-tag">Ship &amp; scale</p>
-            <h3>Lead teams from launch to durability.</h3>
-            <p>Cross-functional delivery from 0→1 launches through 1→n hardening — reliability, observability, adoption, and the metrics that prove the product earned its roadmap slot.</p>
-            <ul class="chip-row">
-              <li>Cross-functional leadership</li><li>PMP-grade execution</li><li>Observability</li><li>Adoption metrics</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
+<section id="fox" data-at="10,11" data-name="Fox"><div class="pin"><div>
+<p class="who" data-soft>Fox</p><h2 data-words>Eight o’clock, or nine?</h2>
+<p class="txt" data-soft>Prime time depends on that call, and Fox makes it every single day. What settles it is Nielsen data: who was watching, and when. One wrong number can put the wrong show in the best hour of the night. Finding the cause used to take three hours. Now AI traces it in three seconds, and anyone can ask the data a question in plain English.</p></div></div></section>
 
-    <!-- ============ NOW BUILDING ============ -->
-    <section class="section section-alt" id="building">
-      <div class="section-inner">
-        <p class="eyebrow">Now building</p>
-        <h2>Two live builds, one quality bar.</h2>
-        <div class="build-grid">
-          <article class="build-card">
-            <p class="build-status"><span class="pulse" aria-hidden="true"></span>In active build</p>
-            <h3>Enterprise AI Assistant Platform</h3>
-            <p>An AWS-native conversational AI product over organizational knowledge — Bedrock AgentCore for agent orchestration, Snowflake Cortex for warehouse-native intelligence, RAG over Confluence and S3 with a managed vector store, and deployment trade-offs benchmarked across ECS Fargate, EKS, and Amplify.</p>
-            <p class="build-note">Evaluation, guardrails, and cost controls designed in from day one — not bolted on.</p>
-            <ul class="chip-row">
-              <li>AWS Bedrock</li><li>Snowflake Cortex</li><li>RAG</li><li>Agents</li>
-            </ul>
-          </article>
-          <article class="build-card">
-            <p class="build-status"><span class="pulse" aria-hidden="true"></span>In active build</p>
-            <h3>Computational Astronomy Engine</h3>
-            <p>A from-scratch astronomical computation and 3D visualization product: Swiss Ephemeris for planetary-grade positional accuracy, two rendered sky modes — symbolic chart view and true local-sky 3D projection — and a structured, audit-trailed interpretation pipeline where every output traces to a finding ID.</p>
-            <p class="build-note">Same bar I hold production AI to: deterministic inputs, explainable outputs.</p>
-            <ul class="chip-row">
-              <li>Python</li><li>Swiss Ephemeris</li><li>3D visualization</li><li>Audit trails</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
+<section id="edward-jones" data-at="12,13" data-name="Edward Jones"><div class="pin"><div>
+<p class="who" data-soft>Edward Jones</p><h2 data-words>“I think so” is no way to plan a retirement.</h2>
+<p class="txt" data-soft>People trust an advisor with their life savings, so every answer has to hold up. The AI reads the firm’s own documents and shows the exact line each answer came from. The same people now get up to seven times more done.</p></div></div></section>
 
-    <!-- ============ PROJECTS ============ -->
-    <section class="section" id="projects">
-      <div class="section-inner">
-        <p class="eyebrow">Projects in the open</p>
-        <h2>Built in public, shipped as products.</h2>
-        <p class="section-lede">Open-source work is where I test the same standards I hold enterprise systems to — each of these went from notebook to something a person can actually use.</p>
-        <div class="project-grid">
-          <article class="project">
-            <div class="project-top"><h3>HireHorizon</h3><span class="project-lang">GenAI</span></div>
-            <p>A generative-AI resume optimizer: upload a resume, paste a job description, get alignment feedback, missing keywords, and a profile summary. Live on Hugging Face.</p>
-            <ul class="chip-row"><li>Python</li><li>LLMs</li><li>Hugging Face</li></ul>
-            <a class="project-link" href="https://github.com/Shubham235Chandra/HireHorizon" target="_blank" rel="noopener">View repository<span aria-hidden="true"> ↗</span></a>
-          </article>
-          <article class="project">
-            <div class="project-top"><h3>MovieSelect</h3><span class="project-lang">Recommenders</span></div>
-            <p>Personalized movie recommendations over IMDB and TMDB data — recommender logic taken from notebook to a usable Streamlit product with rating, era, and revenue filters.</p>
-            <ul class="chip-row"><li>Python</li><li>Streamlit</li><li>Recommender systems</li></ul>
-            <a class="project-link" href="https://github.com/Shubham235Chandra/MovieSelect" target="_blank" rel="noopener">View repository<span aria-hidden="true"> ↗</span></a>
-          </article>
-          <article class="project">
-            <div class="project-top"><h3>Incometric</h3><span class="project-lang">ML</span></div>
-            <p>Income prediction from demographic and socio-economic signals — the segmentation layer behind pricing, credit, and targeting products, deployed as a web app and API.</p>
-            <ul class="chip-row"><li>Python</li><li>ML pipelines</li><li>Model evaluation</li></ul>
-            <a class="project-link" href="https://github.com/Shubham235Chandra/Incometric" target="_blank" rel="noopener">View repository<span aria-hidden="true"> ↗</span></a>
-          </article>
-          <article class="project">
-            <div class="project-top"><h3>LeafCare</h3><span class="project-lang">Computer vision</span></div>
-            <p>Plant-disease diagnosis from leaf images with a CNN trained on PlantVillage — computer vision shipped as a decision tool on Hugging Face Spaces, not a benchmark score.</p>
-            <ul class="chip-row"><li>CNN</li><li>Image classification</li><li>Streamlit</li></ul>
-            <a class="project-link" href="https://github.com/Shubham235Chandra/LeafCare-Image-Analysis" target="_blank" rel="noopener">View repository<span aria-hidden="true"> ↗</span></a>
-          </article>
-          <article class="project">
-            <div class="project-top"><h3>HomeScope</h3><span class="project-lang">ML</span></div>
-            <p>End-to-end California housing price prediction — raw data to an interactive app a buyer can actually reason with, with full deployment guidance.</p>
-            <ul class="chip-row"><li>Random Forest</li><li>Streamlit</li><li>End-to-end</li></ul>
-            <a class="project-link" href="https://github.com/Shubham235Chandra/HomeScope" target="_blank" rel="noopener">View repository<span aria-hidden="true"> ↗</span></a>
-          </article>
-          <article class="project">
-            <div class="project-top"><h3>ClarifyMeet-AI</h3><span class="project-lang">GenAI</span></div>
-            <p>An AI meeting companion in active development — the newest of the open builds, applying the same evaluation-first discipline to conversational workflows.</p>
-            <ul class="chip-row"><li>Python</li><li>LLMs</li><li>In development</li></ul>
-            <a class="project-link" href="https://github.com/Shubham235Chandra/ClarifyMeet-AI" target="_blank" rel="noopener">View repository<span aria-hidden="true"> ↗</span></a>
-          </article>
-        </div>
-        <div class="section-cta">
-          <a class="btn btn-ghost" href="https://github.com/Shubham235Chandra?tab=repositories" target="_blank" rel="noopener">All repositories on GitHub</a>
-        </div>
-      </div>
-    </section>
+<section id="warner-bros" data-at="14,15" data-name="Cartoon Network"><div class="pin"><div>
+<p class="who" data-soft>Cartoon Network, at Warner Bros. Discovery</p><h2 data-words>One last goodnight.</h2>
+<p class="txt" data-soft>For millions of kids, Cartoon Network was the best part of coming home from school. Behind it was a side few people ever saw: the data and AI that kept the operation going. When the time came to close it all down, that side got a farewell of its own, sorted with care and carried safely to the cloud before the last light went out.</p></div></div></section>
 
-    <!-- ============ TOOLKIT ============ -->
-    <section class="section section-alt" id="stack">
-      <div class="section-inner">
-        <p class="eyebrow">Toolkit</p>
-        <h2>The stack behind the systems.</h2>
-        <div class="stack-grid">
-          <div class="stack-group">
-            <h3>AI &amp; GenAI</h3>
-            <ul class="chip-row chip-row-lg">
-              <li>Claude &amp; Claude Code</li><li>AWS Bedrock</li><li>OpenAI</li><li>Azure AI</li><li>RAG</li><li>AI agents</li><li>LLM evaluation</li><li>LangChain</li><li>Hugging Face</li>
-            </ul>
-          </div>
-          <div class="stack-group">
-            <h3>Cloud &amp; data platforms</h3>
-            <ul class="chip-row chip-row-lg">
-              <li>AWS</li><li>Azure</li><li>GCP</li><li>Snowflake + Cortex</li><li>Databricks</li><li>Apache Spark</li><li>Airflow</li><li>Kafka</li><li>dbt</li><li>Docker</li><li>Kubernetes</li><li>GitHub Actions</li>
-            </ul>
-          </div>
-          <div class="stack-group">
-            <h3>ML &amp; analytics</h3>
-            <ul class="chip-row chip-row-lg">
-              <li>Python</li><li>PyTorch</li><li>TensorFlow</li><li>scikit-learn</li><li>SQL</li><li>PostgreSQL</li><li>MongoDB</li><li>Tableau</li><li>Power BI</li><li>Streamlit</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
+<section id="danone" data-at="23,24" data-name="Danone"><div class="pin"><div>
+<p class="who" data-soft>Danone</p><h2 data-words>It ran by hand. Now it runs on AI.</h2>
+<p class="txt" data-soft>Yogurt doesn’t wait. It has to be made, moved and on the shelf while it’s still fresh, and at Danone every step of that used to be manual. So a new foundation was built from the ground up on AWS, with the latest technology. Today AI and its agents run the work from end to end, and one of the world’s big FMCG names has become an AI-driven company.</p></div></div></section>
 
-    <!-- ============ CREDENTIALS ============ -->
-    <section class="section" id="credentials">
-      <div class="section-inner">
-        <p class="eyebrow">Credentials</p>
-        <h2>Certified where it counts, educated where it started.</h2>
-        <div class="carousel">
-          <div class="cred-grid" id="credTrack" tabindex="0" aria-label="Credentials carousel">
-            <article class="cred cred-edu">
-              <p class="cred-issuer">Education</p>
-              <h3>M.S. Data Science · B.E. Computer Science</h3>
-              <p>University at Buffalo, SUNY — New York, USA.</p>
-            </article>
-            <article class="cred">
-              <p class="cred-issuer">PMI</p>
-              <h3>Project Management Professional</h3>
-              <p>Program execution &amp; delivery.</p>
-            </article>
-            <article class="cred">
-              <p class="cred-issuer">AWS</p>
-              <h3>Solutions Architect — Professional</h3>
-              <p>Cloud architecture at scale.</p>
-            </article>
-            <article class="cred">
-              <p class="cred-issuer">Anthropic</p>
-              <h3>Claude Certified Architect — Foundations</h3>
-              <p>Building with Claude &amp; agentic systems.</p>
-            </article>
-            <article class="cred">
-              <p class="cred-issuer">AWS</p>
-              <h3>Generative AI Developer — Professional</h3>
-              <p>Production GenAI systems on AWS.</p>
-            </article>
-            <article class="cred">
-              <p class="cred-issuer">Snowflake</p>
-              <h3>SnowPro Core</h3>
-              <p>Cloud data platform &amp; warehousing.</p>
-            </article>
-          </div>
-          <div class="carousel-nav">
-            <button class="carousel-btn" id="credPrev" aria-label="Previous credentials">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button class="carousel-btn" id="credNext" aria-label="Next credentials">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
+<style>#companies{height:480vh}#companies .pin{justify-content:flex-end}#companies .pin::before{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(13,15,18,.9))}#companies .pin>div{position:relative}#companies h2{font-size:clamp(2.2rem,4vw,4rem)}#companies .txt{margin-top:10px}@media(min-width:861px){#companies .pin{padding-bottom:34px}#companies .pin>div,#companies .txt{max-width:80vw}}.txt+.txt{margin-top:14px}</style>
+<section id="companies" data-at="16,17" data-run="1" data-name="Companies"><div class="pin"><div><h2 data-words>You already know these names.</h2>
+<p class="sr">QAD, LogicMonitor, Motorola Solutions, Morgan Stanley, BNY, Edward Jones, Atlassian, Danone, Fox, Warner Bros. Discovery, Catchpoint and ZEMA Global.</p></div></div></section>
 
-    <!-- ============ CONTACT ============ -->
-    <section class="section contact" id="contact">
-      <canvas id="sky2" aria-hidden="true"></canvas>
-      <div class="section-inner contact-inner">
-        <p class="eyebrow">Contact</p>
-        <h2>Building an AI product that has to survive production?</h2>
-        <p class="lede">Retrieval quality, evaluation, agent reliability, the demo-to-production gap — I'm always up for that conversation, whether you're a recruiter, a founder, or a product team mid-flight.</p>
-        <div class="contact-actions">
-          <a class="btn btn-primary" href="mailto:shubhamchandrapm@gmail.com">shubhamchandrapm@gmail.com</a>
-          <a class="btn btn-ghost" href="https://www.linkedin.com/in/shubhamchandraai/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn btn-ghost" href="https://github.com/Shubham235Chandra" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn btn-ghost" href="https://twitter.com/imbidexter" target="_blank" rel="noopener">X&nbsp;/&nbsp;Twitter</a>
-        </div>
-      </div>
-    </section>
+<section id="answers" data-at="18,19" data-name="Chatbots"><div class="pin"><div><h2 data-words>A good chatbot knows when to say “I don’t know.”</h2>
+<p class="txt" data-soft>Anyone can build one that talks. It’s much harder to build one that people come back to, because it knows the business, gets to the point and shows where its answers come from.</p>
+<p class="txt" data-soft>Many chatbots later, the lesson is still the same. Clean up the data before you pick a model. Prove the answers are right before you launch. And know who looks after it on Monday, when the demo is over.</p></div></div></section>
 
-  </main>
+<section id="about" data-at="20,21" data-name="Shubham"><div class="pin"><div><h2 data-words>Hi, I’m Shubham.</h2>
+<p class="txt" data-soft>More than ten years in AI teach you something odd: the AI is rarely the hard part. Getting people to trust it is. That’s why the team matters as much as the technology, and why QAD’s grew by 65 engineers.</p>
+<p class="txt" data-soft>Behind it all is a master’s from the University at Buffalo, with certifications from AWS, Anthropic, Snowflake and PMI.</p></div></div></section>
 
-  <footer class="footer">
-    <p class="footer-quote">"A demo proves the technology works. Production proves the product does."</p>
-    <p class="footer-meta">© 2026 Shubham Chandra · Designed and built by hand, deployed on GitHub Pages.</p>
-  </footer>
-
-  <script src="script.js" defer></script>
+<style>#contact{height:140vh}#contact .pin>div{max-width:min(720px,52vw)}#contact h2{font-size:clamp(2.7rem,6.2vw,6.4rem)}#contact .links{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:26px;font-weight:600}#contact .links a{padding:10px 0}.note{margin-top:14px;font-size:15px;color:var(--soft)}@media(max-width:860px){#contact .pin>div{max-width:none}}</style>
+<section id="contact" data-at="22" data-name="Contact"><div class="pin"><div><h2 data-words>Is your AI doing its job yet?</h2>
+<p class="txt" data-soft>If the honest answer is “not really”, let’s talk. Consulting is worldwide, and so are the seminars.</p>
+<div class="row" data-soft><a class="btn" href="mailto:shubhamchandracaio@gmail.com">shubhamchandracaio@gmail.com</a><button class="btn line" type="button" data-copy="shubhamchandracaio@gmail.com">Copy address</button></div>
+<div class="links" data-soft><a href="https://www.linkedin.com/in/shubhamchandracaio/">LinkedIn</a><a href="https://github.com/Shubham235Chandra">GitHub</a><a href="https://twitter.com/imbidexter">X</a></div>
+<p class="note" data-soft>The 3D scenes are illustrations, not client data.</p></div></div></section>
+</main>
+<script type="module" src="app.js"></script>
 </body>
 </html>
