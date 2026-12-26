@@ -1,4 +1,4 @@
-import{valley}from"./valley.js?v=16";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
+import{valley}from"./valley.js?v=17";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
 T as Z,put as _}from"./kit.js";import{factory as k,twoViews as D,voice as I}from"./scenes1.js";import{street as z,studio as O,advice as R}from"./scenes2.js";import{archive as S,
 dairy as j,stops as J}from"./scenes3.js";function G(n,r){const i=y(n,r),a=[];for(let e=0;e<330;e++){const t=c()*d,l=3.6+c()*3.6;a.push([Math.cos(t)*l,Math.sin(t)*l,9-e/330*
 98])}for(J.forEach(e=>{const t=e.thing==="reel";_(i,Z[e.thing](),[e.at[0],e.at[1]+(t?1.6:.62),e.at[2]],e.k,w(e.c,C,.25),1150,{size:.03,wire:.9,turn:-e.at[0]*.16})}),a.forEach(

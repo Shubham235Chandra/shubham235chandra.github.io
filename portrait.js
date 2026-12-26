@@ -7,25 +7,31 @@ export function portrait(THREE, COMMON, U, blend, img) {
   const c = document.createElement('canvas'); c.width = c.height = G; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, G, G); const a = x.getImageData(0, 0, G, G).data;
   const al = (i, j) => i < 0 || j < 0 || i >= G || j >= G ? 0 : a[(j * G + i) * 4 + 3], rnd = (i, j, k) => { const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
   const deep = (u, v) => { u = Math.min(46.99, Math.max(0, u * 48 - .5)); v = Math.min(46.99, Math.max(0, v * 48 - .5)); const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (m, n) => D[n * 48 + m]; return ((q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g) / 230 * 1.75 - 1.06; };
-  const P = [], V = [], R = [];
+  const P = [], V = [], R = [], O = [];
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
     if (al(i, j) < 6) continue; const u = (i + .5) / G, v = (j + .5) / G, r = rnd(i, j, 1);
     // the picture comes apart where the photo ends, instead of stopping at a straight cut
     const cut = Math.max((v - .86) / .13, (u - .955) / .04, (.06 - u) / .05); if (cut > 0 && rnd(i, j, 2) < cut * 1.15) continue;
     let free = cut > 0 ? cut * r : 0, ox = 0, oy = 0, oz = 0; const rim = al(i - 2, j) < 90 || al(i + 2, j) < 90 || al(i, j - 2) < 90;
     if (rim && v > .6 && rnd(i, j, 3) < .13) { const w = r * r * .55; ox = (u < .52 ? -1 : 1) * w; oy = w * .5; free = .5 + w; } else if (free > .35) { oy = -free * .5 * rnd(i, j, 4); ox = (rnd(i, j, 5) - .5) * free * .5; oz = r * .4; }
-    P.push((u - .5) * W + X0 + ox, (.5 - v) * W + Y0 + oy, deep(u, v) + oz); V.push(u, v); R.push(r, Math.min(1, free));
+    P.push((u - .5) * W + X0 + ox, (.5 - v) * W + Y0 + oy, deep(u, v) + oz); V.push(u, v); R.push(r, Math.min(1, free)); { const w = Math.hypot((u - .54) * 1.1, v - .37), t = Math.min(1, Math.max(0, (w - .15) / .4)); O.push(t * t * (3 - 2 * t)); }
   }
-  const g = new THREE.BufferGeometry(), set = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k)); set('position', P, 3); set('aV', V, 2); set('aR', R, 2);
+  const g = new THREE.BufferGeometry(), set = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k)); set('position', P, 3); set('aV', V, 2); set('aR', R, 2); set('aO', O, 1);
   const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
   const u = { ...U, map: { value: t }, form: { value: 0 } };
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ ...blend, uniforms: u, vertexShader: COMMON + `
-    attribute vec2 aV,aR;uniform float form,uPx;varying vec2 v;varying float s,f,lit;
-    void main(){float k=clamp(form*1.7-aR.x*.7,0.,1.);k=k*k*(3.-2.*k);vec3 p=position;float o=1.-k;
-      p+=(vec3(sin(aR.x*91.7+p.y),cos(aR.x*57.3+p.x*2.),1.2+sin(aR.x*153.))*.55+wob(p*.8,aR.x)*.25)*o; // they arrive from just in front of him
+    attribute vec2 aV,aR;attribute float aO;uniform float form,uPx;varying vec2 v;varying float s,f,lit;
+    void main(){float k=clamp(form*1.7-aR.x*.7,0.,1.);k=k*k*(3.-2.*k);vec3 p=position;float o=1.-k,room=clamp(-(modelViewMatrix*vec4(position,1.)).z*.22,0.,1.); // close to the camera nothing may fly into it
+     
+      p+=(vec3(sin(aR.x*91.7+p.y),cos(aR.x*57.3+p.x*2.),1.2+sin(aR.x*153.))*.55+wob(p*.8,aR.x)*.25)*o*room; // they arrive from just in front of him
+      // resting: locked in the face, looser and looser towards the shoulders. A wave of light, and the cursor, open the particles anywhere
+      float n=.5+.5*sin(p.x*2.1+uTime*.7+sin(p.y*1.7-uTime*.5)*1.6),along=p.x*.45+p.y*.9,wave=exp(-pow((along-mix(-8.,7.,fract(uTime/7.5)))*1.25,2.));
+      vec3 dr=p-uRo;float near=smoothstep(1.35,.1,length(dr-uRd*dot(dr,uRd)))*uPush;
+      float soft=mix(.6,1.,aO),open=clamp(aO*(.3+.55*n)+(wave*.95+near)*soft,0.,1.)*k*room; // his face opens only to a fine grain, never to holes
+      p.z+=((wave*.5+near*.5)*soft*soft+aO*n*.16)*mix(.6,.25+.75*aR.x,aO)*k*room;p+=wob(p*1.6,aR.x)*.022*open*aO;
       p+=wob(p,aR.x)*.05*aR.y;loose=aR.y;p=fly(p,1.,aR.x);
-      vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float w=0.03*mix(1.95,.95,min(1.,aR.y+o*.6));s=w/9.;v=aV;f=k;
-      lit=aR.y*pow(max(0.,sin(uTime*(.8+aR.x)+aR.x*63.)),8.)*1.2;gl_PointSize=max(1.,w*uPx*1.6356/-mv.z);if(k<.004)gl_Position=vec4(9.);}`,
+      vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float w=0.03*mix(1.95,.92,clamp(aR.y+o*.6+open,0.,1.));s=w/9.;v=aV;f=k;
+      lit=aR.y*pow(max(0.,sin(uTime*(.8+aR.x)+aR.x*63.)),8.)*1.2+(wave*.55+near*.3)*(.2+.8*aR.x*aR.x);gl_PointSize=clamp(w*uPx*1.6356/-mv.z,1.,uPx*.085);if(k<.004||-mv.z<.12)gl_Position=vec4(9.);}`,
     fragmentShader: `uniform sampler2D map;varying vec2 v;varying float s,f,lit;void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;if(d>1.)discard;vec2 uv=v+q*s;vec4 c=texture2D(map,vec2(uv.x,1.-uv.y));float a=c.a*smoothstep(1.,.76,d)*f;gl_FragColor=vec4(c.rgb*(1.+lit)*a,a);}` }));
-  m.frustumCulled = false; m.renderOrder = 3; m.visible = false; return m;
+  m.frustumCulled = false; m.renderOrder = 3; m.visible = false; m.userData = { deep, W, X0, Y0 }; return m;
 }
