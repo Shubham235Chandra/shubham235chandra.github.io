@@ -1,4 +1,4 @@
-import{valley}from"./valley.js?v=14";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
+import{valley}from"./valley.js?v=15";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
 T as Z,put as _}from"./kit.js";import{factory as k,twoViews as D,voice as I}from"./scenes1.js";import{street as z,studio as O,advice as R}from"./scenes2.js";import{archive as S,
 dairy as j,stops as J}from"./scenes3.js";function G(n,r){const i=y(n,r),a=[];for(let e=0;e<330;e++){const t=c()*d,l=3.6+c()*3.6;a.push([Math.cos(t)*l,Math.sin(t)*l,9-e/330*
 98])}for(J.forEach(e=>{const t=e.thing==="reel";_(i,Z[e.thing](),[e.at[0],e.at[1]+(t?1.6:.62),e.at[2]],e.k,w(e.c,C,.25),1150,{size:.03,wire:.9,turn:-e.at[0]*.16})}),a.forEach(
@@ -23,6 +23,10 @@ swirl:.2,fire:1,tag:["Right here",[1.5,1.4,.8],0]},{...S(r,i,!1),bg:["#0B5563","
   all[22] = { ...valley(kit,r,i, false), bg: ['#1B2C6E', '#04060F'], cam: [0, .2, 14.6], look: .5, spin: [.86, -.16], swirl: .8, fire: .7, lift: .09, far: 1.16, tag: ['Silicon Valley', [1.05, .2, .95], 0] };
   all[25] = { ...valley(kit,r,i, true), bg: ['#23368A', '#060816'], cam: [0, .6, 13.6], look: 1.1, spin: [.5, .1], swirl: .1, fire: 1, lift: .07, far: 1.12 };
   all[26] = { ...all[21], bg: ['#1F5A86', '#06151F'], cam: [0, .1, 12.6], spin: [.02, .34], swirl: .35, far: 1.42, lift: .11 };
+  // his lights sit closer together, so no background shows through his skin; hair and eyes keep their own dark brown
+  const real = { p: all[20].p.slice(), c: all[20].c.slice() };
+  for (let j = 0; j < r; j++) if (all[20].m[j * 4 + 1] > 4.5) { real.p[j * 4 + 3] *= 1.36; const v = real.c[j * 4]; if (v < .1) { real.c[j * 4 + 1] = Math.min(real.c[j * 4 + 1], v * .98 + .004); real.c[j * 4 + 2] = Math.min(real.c[j * 4 + 2], v * 1.05 + .008); } }
+  for (const i of [20, 21, 26]) Object.assign(all[i], real);
   // one portrait, three stands: he glides from the right to the left instead of breaking apart
   for (const i of [20, 21, 26]) all[i].who = 'him'; all[26].side = -1; all[26].spin = [.02, .2]; all[26].far = 1.55; all[26].lift = .135; for (const i of [20, 21]) { all[i].far = 1.14; all[i].lift = .04; }
   // the scattered mind at the start, bright enough to read before it wakes

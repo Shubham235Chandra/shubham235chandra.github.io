@@ -5,9 +5,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadData } from './data.js';
-import { build } from './world.js?v=14';
+import { build } from './world.js?v=15';
 import { stops } from './scenes3.js';
-import { places } from './valley.js?v=14';
+import { places } from './valley.js?v=15';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -45,8 +45,8 @@ addEventListener('resize', () => { if (live >= 0 && Math.abs(scrollY - top(live)
 let sum = 0, wheelAt = 0, turned = -1e9, trend = 0, locked = false;
 addEventListener('wheel', (ev) => {
   if (ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; ev.preventDefault();
-  const d = ev.deltaY * (ev.deltaMode === 1 ? 34 : ev.deltaMode === 2 ? innerHeight : 1), now = performance.now(), gap = now - wheelAt, quiet = gap > 140, since = now - turned; wheelAt = now;
-  if (quiet) { locked = false; trend = 0; if (gap > 1100) sum = 0; }
+  const d = ev.deltaY * (ev.deltaMode === 1 ? 34 : ev.deltaMode === 2 ? innerHeight : 1), now = ev.timeStamp, gap = now - wheelAt, quiet = gap > 140, since = now - turned; wheelAt = now;
+  if (quiet && since > 420) { locked = false; trend = 0; if (gap > 1100) sum = 0; }
   if (locked && ((since > 750 && Math.abs(d) >= trend * .98) || (since > 320 && Math.abs(d) > trend * 1.5 && Math.abs(d) > 24))) { locked = false; sum = 0; }
   trend = trend ? mix(trend, Math.abs(d), .35) : Math.abs(d);
   push(d / 560 * (locked ? .35 : 1)); if (locked) return;
@@ -63,7 +63,7 @@ addEventListener('touchmove', (ev) => {
 addEventListener('keydown', (ev) => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const press = ev.target.closest && ev.target.closest('a,button');
   const to = { ArrowDown: live + 1, PageDown: live + 1, ArrowUp: live - 1, PageUp: live - 1, Home: 0, End: sections.length - 1, ' ': press ? undefined : live + (ev.shiftKey ? -1 : 1) }[ev.key];
-  if (to === undefined) return; ev.preventDefault(); if (!ev.repeat || performance.now() - turned > 500) { turned = performance.now(); push(.5 * Math.sign(to - live)); go(to); }
+  if (to === undefined) return; ev.preventDefault(); if (!ev.repeat || ev.timeStamp - turned > 500) { turned = ev.timeStamp; push(.5 * Math.sign(to - live)); go(to); }
 });
 document.addEventListener('focusin', (ev) => { const i = sections.findIndex((s) => s.el.contains(ev.target)); if (i >= 0) go(i); });
 const asked = sections.findIndex((s) => '#' + s.el.id === location.hash);
@@ -73,12 +73,12 @@ $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => { try {
 
 /* ---- 3D ---- */
 const COMMON = `
-uniform float uT,uTime,uSwirl,uPush,uBurst; uniform vec3 uRo,uRd;
+uniform float uT,uTime,uSwirl,uPush,uBurst; uniform vec3 uRo,uRd;float loose=1.;
 vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);}
 vec3 wob(vec3 p,float s){return vec3(sin(p.y*1.7+uTime*.7+s*9.),sin(p.z*1.9+uTime*.6+s*17.),sin(p.x*1.8+uTime*.8+s*5.));}
 float stage(float r){float t=clamp(uT*1.5-r*.5,0.,1.);return t*t*(3.-2.*t);}
 vec3 fly(vec3 p,float t,float r){float b=sin(3.14159*t)*uSwirl;p=ry(p,b*1.7)*(1.+b*.25);p+=vec3(sin(r*91.7),sin(r*47.3+1.),sin(r*153.1+2.))*b*1.5+wob(p*.6,r)*b*.8;
- vec3 d=p-uRo,o=d-uRd*dot(d,uRd);float l=length(o)+.001;p+=o/l*smoothstep(1.6,0.,l)*uPush*(.3+.7*r)*.7;p+=(o/l)*uBurst*exp(-l*.4)*2.2;return p;}
+ vec3 d=p-uRo,o=d-uRd*dot(d,uRd);float l=length(o)+.001;p+=o/l*smoothstep(1.6,0.,l)*uPush*loose*(.3+.7*r)*.7;p+=(o/l)*uBurst*exp(-l*.4)*2.2;return p;}
 `;
 const U = { uT: { value: 0 }, uTime: { value: 0 }, uSwirl: { value: 0 }, uPush: { value: 0 }, uBurst: { value: 0 }, uFire: { value: 1 }, uGlow: { value: 1 }, uPx: { value: 900 }, uRes: { value: new THREE.Vector2(1, 1) }, uFog: { value: new THREE.Vector2(20, 60) }, uRo: { value: new THREE.Vector3() }, uRd: { value: new THREE.Vector3(0, 0, -1) } };
 
@@ -104,8 +104,8 @@ async function start() {
       if(M.y>1.5){float e=cos(p.x/8.6*3.14159);p.y+=e*(sin(p.x*(2.+M.w*.13)+uTime*(3.+sin(M.w*7.)*2.)+M.w*3.)*1.3+sin(p.x*5.3-uTime*4.+M.w*5.)*.6)*(.4+.6*sin(M.w*2.7));return p;}
       if(M.y>.5){float e=pow(cos(p.x/8.6*3.14159),1.5);float s=sin(p.x*1.15-uTime*1.7)*1.05+sin(p.x*2.6-uTime*2.5)*.42*sin(uTime*.7+p.x*.3);p.y+=e*s*(1.+M.z*1.3);p.z+=e*cos(p.x*.9-uTime+M.z*2.)*.5;return p;}
       return p+wob(p,aR)*M.x;}
-    void main(){float t=stage(aR);vec3 p=mix(move(aP0,aM0),move(aP1,aM1),t);p=fly(p,t,aR);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
-      float lit=pow(max(0.,sin(uTime*(.6+aR*1.7)+aR*63.+p.z*.8-p.y*.5)),14.)*uFire,face=mix(step(4.5,aM0.y),step(4.5,aM1.y),t);float sz=mix(aP0.w,aP1.w,t);
+    void main(){float t=stage(aR);vec3 p=mix(move(aP0,aM0),move(aP1,aM1),t);float face=mix(step(4.5,aM0.y),step(4.5,aM1.y),t);loose=1.-face;p=fly(p,t,aR);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+      float lit=pow(max(0.,sin(uTime*(.6+aR*1.7)+aR*63.+p.z*.8-p.y*.5)),14.)*uFire;float sz=mix(aP0.w,aP1.w,t);
       vS=face;float fog=smoothstep(uFog.y,uFog.x,-mv.z)*smoothstep(.9,4.2,-mv.z);vC=vec4(mix(aC0.rgb,aC1.rgb,t)*(1.+lit*2.2*(1.-face)),fog);
       gl_PointSize=min(90.,max(1.,sz*(1.+lit*.8*(1.-face))*uPx*2.1/-mv.z));if(sz<.0001)gl_Position=vec4(9.);}`,
     fragmentShader: `varying vec4 vC;varying float vS;uniform float uGlow;void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;if(d>1.)discard;float core=smoothstep(.42,.2,d),halo=pow(1.-d,2.6)*.55;float soft=core+halo;float disc=smoothstep(.92,.7,d);float a=mix(soft*.75,disc,vS)*vC.a;gl_FragColor=vec4(vC.rgb*a*uGlow,a*mix(.12,.92,vS));}` }));
@@ -165,18 +165,30 @@ async function start() {
   const scn = { a: sections[live].at[0], b: sections[live].at[0], t: 1, dur: 1, hold: 0, rate: 1, ease: true }, two = $('#two');
   const HOLD = .85, PLAY = 2.7, TRAVEL = 1.05, GLIDE = 1.35, FLIGHT = 15;
   const begin = (b, dur, soft = true) => { scn.a = scn.b; scn.b = b; scn.t = 0; scn.dur = dur; scn.hold = 0; scn.ease = soft; };
+  // while he moves between his two places it is one picture: start from wherever he is, never rebuild him
+  const HERE = states.length; states.push({ ...states[21] }); kept.push(kept[21]);
+  const isHim = (i) => !!states[i].who, lerp = (p, q, t) => p.map((v, i) => mix(v, q[i], t));
+  const glideTo = (i) => {
+    const A = states[scn.a], B = states[scn.b], q = ease(scn.t), H = states[HERE], hex = (j) => '#' + ca.set(A.bg[j]).lerp(cb.set(B.bg[j]), q).getHexString();
+    Object.assign(H, { cam: lerp(A.cam, B.cam, q), spin: lerp(A.spin, B.spin, q), side: mix(A.side || 1, B.side || 1, q), far: mix(A.far || 1, B.far || 1, q), lift: mix(A.lift || 0, B.lift || 0, q), bg: [hex(0), hex(1)] });
+    scn.b = HERE; begin(i, GLIDE); scn.rate = 1;
+  };
   function play(dt) {
     const s = sections[live], first = s.at[0], last = s.at[s.at.length - 1];
     boost *= Math.exp(-dt * 1.5); kick *= Math.exp(-dt * 2.4);
     if (calm.matches) { const q = s.run ? first : last; scn.a = scn.b = q; scn.t = 1; settled3d = true; return; }
     const lost = !s.at.includes(scn.b), flying = !scn.ease; let want = 1 + boost * 2.6;
+    if (isHim(scn.a) && isHim(scn.b)) {
+      if (lost && isHim(first)) glideTo(last);
+      if (scn.a === HERE) want = Math.min(want, 1.15);
+    }
     if (scn.t < 1) {
-      if (lost) want = flying ? 20 : Math.max(want, 3.4);
+      if (lost && !(isHim(scn.a) && isHim(scn.b) && isHim(first))) want = flying ? 20 : Math.max(want, 3.4);
       scn.rate = mix(scn.rate, want, 1 - Math.exp(-dt * (flying ? 3.5 : 7)));
       scn.t = Math.min(1, scn.t + dt * scn.rate / scn.dur * (flying && !lost ? clamp((1 - scn.t) * 14, .12) : 1)); return;
     }
     scn.rate = mix(scn.rate, want, 1 - Math.exp(-dt * 7)); scn.hold += dt * scn.rate;
-    if (lost) begin(first, states[first].who && states[first].who === states[scn.b].who ? GLIDE : TRAVEL);
+    if (lost) begin(first, TRAVEL);
     else if (s.run) { if (scn.b === first ? scn.hold > .1 : scn.hold > 1.6) { settled3d = scn.b === last; if (scn.b === first) { scn.rate = .1; begin(last, FLIGHT, false); } else begin(first, 3.2); } }
     else if (scn.b === first && last !== first) { if (scn.hold > HOLD) begin(last, PLAY); }
     else settled3d = true;
@@ -201,10 +213,11 @@ async function start() {
     const off = 1 - flat, side = mix(s0.side || 1, s1.side || 1, k); cam.setViewOffset(W, H, wide ? -W * .215 * off * side : 0, wide ? 0 : H * (.2 + mix(s0.lift || 0, s1.lift || 0, k)) * off, W, H); back.material.uniforms.c.value.set(wide ? .5 + .215 * off * side : .5, wide ? .5 : .5 + .215 * off);
     cam.updateProjectionMatrix();
     swing = mix(swing, kick, 1 - Math.exp(-dt * 4));
-    sm.x = mix(sm.x, near ? ptr.x : 0, 1 - Math.exp(-dt * 3)); sm.y = mix(sm.y, near ? ptr.y : 0, 1 - Math.exp(-dt * 3));
-    world.rotation.set(mix(s0.spin[0], s1.spin[0], k) - sm.y * .1 * off, mix(s0.spin[1], s1.spin[1], k) + (sm.x * .22 + Math.sin(time * .32) * .1 + swing * .14) * off, 0); world.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+    const him = s0.who && s1.who, quick = him ? 5 : 3, stand = wide ? .43 * (1 - side) : 0; // same feel around him on the left as on the right
+    sm.x = mix(sm.x, near ? Math.min(1.15, ptr.x + stand) : 0, 1 - Math.exp(-dt * quick)); sm.y = mix(sm.y, near ? ptr.y : 0, 1 - Math.exp(-dt * quick));
+    world.rotation.set(mix(s0.spin[0], s1.spin[0], k) - sm.y * (him ? .13 : .1) * off, mix(s0.spin[1], s1.spin[1], k) + (sm.x * (him ? .26 : .22) + Math.sin(time * .32) * .1 + (him ? 0 : swing * .14)) * off, 0); world.updateMatrixWorld(true); cam.updateMatrixWorld(true);
     ray.setFromCamera(ptr, cam); inv.copy(world.matrixWorld).invert(); U.uRo.value.copy(ray.ray.origin).applyMatrix4(inv); U.uRd.value.copy(ray.ray.direction).transformDirection(inv);
-    U.uPush.value = mix(U.uPush.value, near && !calm.matches ? .85 : 0, 1 - Math.exp(-dt * 5));
+    U.uPush.value = mix(U.uPush.value, near && !calm.matches ? .85 : 0, 1 - Math.exp(-dt * 6));
     names.visible = flat > .02; world.scale.set(wide ? 1 : mix(1, .56, flat), wide ? 1 : mix(1, .56, flat), 1); names.children.forEach((m) => { m.material.opacity = clamp((flat - .6) * 3) * clamp((cz - m.position.z - 2.8) / 2.4) * clamp((17 - (cz - m.position.z)) / 6); });
     const v0 = PLACED.has(a) ? 1 : 0, v1 = PLACED.has(b) ? 1 : 0, near2 = clamp(mix(v0, v1, k) * 3 - 2); towns.visible = near2 > .01; if (towns.visible) towns.children.forEach((q, i) => { q.material.opacity = near2 * (i < 2 ? .92 * (1 - (b === 25 ? clamp(t * 3) : 0)) : .92); });
     if (live === 0) { const w = calm.matches || b > 1 ? 1 : .28 + .72 * ease(a === 1 ? 1 : b === 1 ? clamp(t * 1.4) : 0); if (Math.abs(w - wake) > .004) { wake = w; two.style.opacity = w; } }
