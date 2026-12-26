@@ -1,4 +1,4 @@
-import{valley}from"./valley.js?v=15";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
+import{valley}from"./valley.js?v=16";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
 T as Z,put as _}from"./kit.js";import{factory as k,twoViews as D,voice as I}from"./scenes1.js";import{street as z,studio as O,advice as R}from"./scenes2.js";import{archive as S,
 dairy as j,stops as J}from"./scenes3.js";function G(n,r){const i=y(n,r),a=[];for(let e=0;e<330;e++){const t=c()*d,l=3.6+c()*3.6;a.push([Math.cos(t)*l,Math.sin(t)*l,9-e/330*
 98])}for(J.forEach(e=>{const t=e.thing==="reel";_(i,Z[e.thing](),[e.at[0],e.at[1]+(t?1.6:.62),e.at[2]],e.k,w(e.c,C,.25),1150,{size:.03,wire:.9,turn:-e.at[0]*.16})}),a.forEach(
@@ -28,7 +28,7 @@ swirl:.2,fire:1,tag:["Right here",[1.5,1.4,.8],0]},{...S(r,i,!1),bg:["#0B5563","
   for (let j = 0; j < r; j++) if (all[20].m[j * 4 + 1] > 4.5) { real.p[j * 4 + 3] *= 1.36; const v = real.c[j * 4]; if (v < .1) { real.c[j * 4 + 1] = Math.min(real.c[j * 4 + 1], v * .98 + .004); real.c[j * 4 + 2] = Math.min(real.c[j * 4 + 2], v * 1.05 + .008); } }
   for (const i of [20, 21, 26]) Object.assign(all[i], real);
   // one portrait, three stands: he glides from the right to the left instead of breaking apart
-  for (const i of [20, 21, 26]) all[i].who = 'him'; all[26].side = -1; all[26].spin = [.02, .2]; all[26].far = 1.55; all[26].lift = .135; for (const i of [20, 21]) { all[i].far = 1.14; all[i].lift = .04; }
+  for (const i of [20, 21, 26]) all[i].who = 'him'; all[26].side = -1; all[26].spin = [.02, .2]; all[26].far = 1.7; all[26].lift = .14; for (const i of [20, 21]) { all[i].far = 1.14; all[i].lift = .04; }
   // the scattered mind at the start, bright enough to read before it wakes
   const s0 = all[0]; for (let i = 0; i < s0.p.length; i += 4) { s0.p[i + 3] *= 1.35; for (let q = 0; q < 3; q++) s0.c[i + q] = Math.min(1.2, s0.c[i + q] * 2.1 + .03); } for (let i = 0; i < s0.l.length; i += 4) { s0.l[i] *= 2.1; s0.l[i + 1] = s0.l[i + 1] * 2.1 + s0.l[i] * .12; s0.l[i + 2] *= 2.1; }
 return all}export{P as build};

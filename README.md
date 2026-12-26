@@ -13,6 +13,7 @@ index.html        the words and the layout
 app.js            chapters, the clock, camera and light
 kit.js            the drawing tools: lines, shapes, points
 scenes1-3.js      the scenes for each company
+portrait.js       his portrait, in particles that each carry a piece of the photo
 valley.js         the Silicon Valley map (coastline from Natural Earth, public domain)
 world.js          the order, colors and labels of the scenes
 data.js           turns the photo into the 3D portrait
