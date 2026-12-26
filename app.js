@@ -5,9 +5,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadData } from './data.js';
-import { build } from './world.js?v=13';
+import { build } from './world.js?v=14';
 import { stops } from './scenes3.js';
-import { places } from './valley.js?v=13';
+import { places } from './valley.js?v=14';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -27,7 +27,7 @@ sections.forEach((s) => { const a = document.createElement('a'); a.href = '#' + 
 let live = -1, boost = 0, kick = 0, settled3d = false;
 const top = (i) => sections[i].el.offsetTop, nearest = () => { let b = 0; sections.forEach((s, i) => { if (Math.abs(s.el.offsetTop - scrollY) < Math.abs(top(b) - scrollY)) b = i; }); return b; };
 function show(i) {
-  if (i === live) return; const dir = i > live ? 1 : -1; live = i; settled3d = false;
+  if (i === live) return; const dir = i > live ? 1 : -1, pair = ['about', 'education']; sections[i].el.style.setProperty('--wait', live >= 0 && pair.includes(sections[i].el.id) && pair.includes(sections[live].el.id) ? '.75s' : '0s'); live = i; settled3d = false;
   sections.forEach((s, j) => { s.el.style.setProperty('--dir', j === i ? dir : -dir); });
   root.offsetWidth; // let the starting side take effect before the words move
   sections.forEach((s, j) => { s.el.toggleAttribute('data-live', j === i); s.link.toggleAttribute('data-on', j === i); });
@@ -163,7 +163,7 @@ async function start() {
   const tag = $('#tag'), tagText = $('#tag b'), ca = new THREE.Color(), cb = new THREE.Color(), tv = new THREE.Vector3(), grade = { bg: [new THREE.Color(), new THREE.Color()] };
   /* ---- the clock: arrive, see the problem for a moment, then watch it get solved ---- */
   const scn = { a: sections[live].at[0], b: sections[live].at[0], t: 1, dur: 1, hold: 0, rate: 1, ease: true }, two = $('#two');
-  const HOLD = .85, PLAY = 2.7, TRAVEL = 1.05, FLIGHT = 15;
+  const HOLD = .85, PLAY = 2.7, TRAVEL = 1.05, GLIDE = 1.35, FLIGHT = 15;
   const begin = (b, dur, soft = true) => { scn.a = scn.b; scn.b = b; scn.t = 0; scn.dur = dur; scn.hold = 0; scn.ease = soft; };
   function play(dt) {
     const s = sections[live], first = s.at[0], last = s.at[s.at.length - 1];
@@ -176,7 +176,7 @@ async function start() {
       scn.t = Math.min(1, scn.t + dt * scn.rate / scn.dur * (flying && !lost ? clamp((1 - scn.t) * 14, .12) : 1)); return;
     }
     scn.rate = mix(scn.rate, want, 1 - Math.exp(-dt * 7)); scn.hold += dt * scn.rate;
-    if (lost) begin(first, TRAVEL);
+    if (lost) begin(first, states[first].who && states[first].who === states[scn.b].who ? GLIDE : TRAVEL);
     else if (s.run) { if (scn.b === first ? scn.hold > .1 : scn.hold > 1.6) { settled3d = scn.b === last; if (scn.b === first) { scn.rate = .1; begin(last, FLIGHT, false); } else begin(first, 3.2); } }
     else if (scn.b === first && last !== first) { if (scn.hold > HOLD) begin(last, PLAY); }
     else settled3d = true;
@@ -188,7 +188,7 @@ async function start() {
     if (!frozen) play(real); const { a, b, t } = scn;
     const s0 = states[a], s1 = states[b], run = s1.flat && s0.flat, k = run && !scn.ease ? t : ease(t);
     load(0, a); load(1, b);
-    U.uT.value = run ? 0 : t; U.uTime.value = time; U.uSwirl.value = calm.matches ? 0 : s1.swirl;
+    U.uT.value = run ? 0 : t; U.uTime.value = time; U.uSwirl.value = calm.matches || (s0.who && s0.who === s1.who) ? 0 : s1.swirl;
     burst *= Math.exp(-dt * 2.6); U.uBurst.value = burst + (calm.matches ? 0 : Math.pow(1 - born, 3) * 3);
     for (const j of [0, 1]) grade.bg[j].copy(ca.set(s0.bg[j])).lerp(cb.set(s1.bg[j]), k);
     const g0 = s0.glow, g1 = s1.glow, bu = back.material.uniforms; if (W > 860 || W > H * 1.5) bu.way.value.set(1, 0, .1, .56); else bu.way.value.set(0, 1, .22, .58); bu.pool.value = mix(s0.pool || 0, s1.pool || 0, k); bu.gw.value = mix(g0 ? g0[1] : 0, g1 ? g1[1] : 0, k); if (g0 || g1) bu.g.value.copy(ca.set((g0 || g1)[0])).lerp(cb.set((g1 || g0)[0]), k);
@@ -198,7 +198,7 @@ async function start() {
     const cz = mix(s0.cam[2], s1.cam[2], k) * pull * (wide ? 1 : mix(s0.far || 1, s1.far || 1, k)), look = mix(s0.look || 0, s1.look || 0, k);
     cam.position.set(mix(s0.cam[0], s1.cam[0], k), mix(s0.cam[1], s1.cam[1], k), cz);
     if (flat > .5) cam.lookAt(0, 0, cz - 10); else cam.lookAt(0, mix(look, 0, flat), mix(0, cz - 10, flat));
-    const off = 1 - flat; cam.setViewOffset(W, H, wide ? -W * .215 * off : 0, wide ? 0 : H * (.2 + mix(s0.lift || 0, s1.lift || 0, k)) * off, W, H); back.material.uniforms.c.value.set(wide ? .5 + .215 * off : .5, wide ? .5 : .5 + .215 * off);
+    const off = 1 - flat, side = mix(s0.side || 1, s1.side || 1, k); cam.setViewOffset(W, H, wide ? -W * .215 * off * side : 0, wide ? 0 : H * (.2 + mix(s0.lift || 0, s1.lift || 0, k)) * off, W, H); back.material.uniforms.c.value.set(wide ? .5 + .215 * off * side : .5, wide ? .5 : .5 + .215 * off);
     cam.updateProjectionMatrix();
     swing = mix(swing, kick, 1 - Math.exp(-dt * 4));
     sm.x = mix(sm.x, near ? ptr.x : 0, 1 - Math.exp(-dt * 3)); sm.y = mix(sm.y, near ? ptr.y : 0, 1 - Math.exp(-dt * 3));

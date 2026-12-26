@@ -71,9 +71,9 @@ html[data-paged],[data-paged] body{touch-action:pan-x pinch-zoom}
 [data-paged] [data-live] .pin{opacity:1;transition:opacity .25s linear .12s}
 [data-paged] [data-live] .pin a,[data-paged] [data-live] .pin button{pointer-events:auto}
 [data-paged] h2 span{opacity:0;transform:perspective(6em) translateY(calc(var(--dir,1)*.55em)) rotateX(calc(var(--dir,1)*-70deg));transition:opacity 0s .2s,transform 0s .2s}
-[data-paged] [data-live] h2 span{opacity:1;transform:none;transition:opacity .35s ease-out calc(.12s + var(--i)*26ms),transform .6s cubic-bezier(.2,.9,.25,1) calc(.12s + var(--i)*26ms)}
+[data-paged] [data-live] h2 span{opacity:1;transform:none;transition:opacity .35s ease-out calc(.12s + var(--wait,0s) + var(--i)*26ms),transform .6s cubic-bezier(.2,.9,.25,1) calc(.12s + var(--wait,0s) + var(--i)*26ms)}
 [data-paged] [data-soft]{opacity:0;transform:translateY(calc(var(--dir,1)*18px));transition:opacity 0s .2s,transform 0s .2s}
-[data-paged] [data-live] [data-soft]{opacity:1;transform:none;transition:opacity .4s ease-out calc(.22s + var(--i)*70ms),transform .6s cubic-bezier(.2,.9,.25,1) calc(.22s + var(--i)*70ms)}
+[data-paged] [data-live] [data-soft]{opacity:1;transform:none;transition:opacity .4s ease-out calc(.22s + var(--wait,0s) + var(--i)*70ms),transform .6s cubic-bezier(.2,.9,.25,1) calc(.22s + var(--wait,0s) + var(--i)*70ms)}
 @media (prefers-reduced-motion:reduce){[data-paged] h2 span,[data-paged] [data-soft]{transform:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:860px){.txt{max-width:36em}.pin{justify-content:flex-end;padding-bottom:44px}.pin>div{max-width:none}#rail{display:none}h2{font-size:clamp(2rem,8.6vw,3.2rem)}.txt{margin-top:14px;font-size:1.05rem}.who{font-size:19px;margin-bottom:8px}#tag b{font-size:15px}
@@ -136,15 +136,17 @@ html[data-paged],[data-paged] body{touch-action:pan-x pinch-zoom}
 <section id="companies" data-at="16,17" data-run="1" data-name="Companies"><div class="pin"><div><h2 data-words>You already know these names.</h2>
 <p class="sr">QAD, LogicMonitor, Motorola Solutions, Morgan Stanley, BNY, Edward Jones, Atlassian, Danone, Fox, Warner Bros. Discovery, Catchpoint and ZEMA Global.</p></div></div></section>
 
-<section id="about" data-at="20,21" data-name="Shubham"><div class="pin"><div><h2 data-words>Hi, I’m Shubham.</h2>
-<p class="txt" data-soft>Every story here began the same way: a company with a big idea for AI, and no clear way to make it real. Closing that gap has been the work for more than ten years, on factory floors, on Wall Street, in television, and at the other end of an emergency call.</p>
-<p class="txt" data-soft>The rule has never changed. If people are still talking about the technology, there is more to do. When they stop noticing it and simply have a better day, the job is done.</p></div></div></section>
+<section id="about" data-at="20,21" data-name="Shubham"><div class="pin"><div><h2 data-words>Hi, I’m Shubham Chandra.</h2>
+<p class="txt" data-soft>AI is easy to admire. It is much harder to depend on. Closing the distance between the two has been the work for more than ten years: on factory floors and on Wall Street, in prime-time television, and at the other end of an emergency call.</p>
+<p class="txt" data-soft>The best proof is always the quietest. One morning, people stop talking about the technology, because the work simply gets done and everyone goes home on time.</p></div></div></section>
 
-<style>@media(max-width:860px){#education .pin::before{content:'';position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,rgba(6,18,26,.92) 22%)}#education .pin>div{position:relative}}#education strong{font-weight:650;color:var(--ink)}@media(min-width:861px){#education .txt{max-width:min(33em,39vw);font-size:clamp(1.05rem,1.35vw,1.28rem)}}</style>
+<style>@media(max-width:860px){#education .pin::before{content:'';position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(transparent,rgba(6,18,26,.92) 22%)}#education .pin>div{position:relative}}#education strong{font-weight:650;color:var(--ink)}
+/* he has moved to the left by now, so the words take the right */
+@media(min-width:861px){#education .pin>div{margin-left:auto;margin-right:clamp(20px,2.6vw,44px);width:min(560px,36vw)}#education .txt{max-width:none;font-size:clamp(1.05rem,1.35vw,1.28rem)}[data-paged] #education:not([data-live]) [data-soft]{transform:translateX(56px)}}</style>
 <section id="education" data-at="26" data-name="Education"><div class="pin"><div><h2 data-words>Always in a classroom.</h2>
-<p class="txt" data-soft>First came a master’s degree in Data Science and Artificial Intelligence from the <strong>University at Buffalo, The State University of New York (SUNY)</strong>. Then came the kind of studying that never really ends.</p>
-<p class="txt" data-soft><strong>AWS</strong> has certified the architecture and the generative AI. <strong>Anthropic</strong> has certified the work with Claude. <strong>Snowflake</strong> has signed off on the data, and <strong>PMI</strong> on the discipline it takes to deliver.</p>
-<p class="txt" data-soft>And when there is nothing left to study, there is a seminar to give, where AI is explained in plain words to the people who will live with it.</p></div></div></section>
+<p class="txt" data-soft>Sometimes at the desk, sometimes at the front of the room. The desk came first, at the <strong>University at Buffalo, The State University of New York (SUNY)</strong>, with a master’s degree in Data Science and Artificial Intelligence.</p>
+<p class="txt" data-soft>But AI rewrites its own textbook every few months, so the exams kept coming. <strong>AWS</strong> tested the architecture and the generative AI. <strong>Anthropic</strong> tested the work with Claude. <strong>Snowflake</strong> tested the data. <strong>PMI</strong> tested the discipline to see it all through. Every one of them said yes.</p>
+<p class="txt" data-soft>At the front of the room, it is seminars: AI explained so plainly that people can walk out and use it.</p></div></div></section>
 
 <style>#contact .pin>div{max-width:min(720px,52vw)}@media(min-width:861px){#contact .txt{max-width:min(31em,37vw)}}#contact h2{font-size:clamp(2.7rem,6.2vw,6.4rem)}#contact .links{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:26px;font-weight:600}#contact .links a{padding:10px 0}.note{margin-top:14px;font-size:15px;color:var(--soft)}@media(max-width:860px){#contact .pin>div{max-width:none}}</style>
 <section id="contact" data-at="22,25" data-name="Contact"><div class="pin"><div><h2 data-words>Is your AI doing its job yet?</h2>
@@ -152,9 +154,9 @@ html[data-paged],[data-paged] body{touch-action:pan-x pinch-zoom}
 <div class="row" data-soft><a class="btn" href="mailto:shubhamchandracaio@gmail.com">shubhamchandracaio@gmail.com</a><button class="btn line" type="button" data-copy="shubhamchandracaio@gmail.com">Copy address</button></div>
 <div class="links" data-soft><a href="https://www.linkedin.com/in/shubhamchandracaio/">LinkedIn</a><a href="https://github.com/Shubham235Chandra">GitHub</a><a href="https://twitter.com/imbidexter">X</a></div>
 <p class="note" data-soft>The 3D scenes are illustrations, not client data.</p></div></div></section>
-<style>@media(max-height:660px) and (min-width:861px){#contact h2{font-size:clamp(2.4rem,4.7vw,4.4rem)}#contact .row{margin-top:20px}#contact .links{margin-top:14px}}
+<style>@media(max-height:700px) and (min-width:861px){#education h2{font-size:clamp(2rem,3.6vw,3.2rem)}#education .txt{font-size:1rem;line-height:1.42;margin-top:14px}#education .txt+.txt{margin-top:10px}}@media(max-height:660px) and (min-width:861px){#contact h2{font-size:clamp(2.4rem,4.7vw,4.4rem)}#contact .row{margin-top:20px}#contact .links{margin-top:14px}}
 @media(max-height:480px){.pin,#top .pin{padding:64px 24px 18px}.pin>div,#top .pin>div,#contact .pin>div{max-width:56vw}h2,#contact h2{font-size:1.75rem}#top h1{font-size:2.4rem}.txt,#education .txt{font-size:.9rem;line-height:1.4;margin-top:8px}.txt+.txt{margin-top:7px}.cue,.note{display:none}#contact .row{margin-top:12px}#contact .links{margin-top:4px}.btn{min-height:44px;font-size:15px;padding:0 16px}}</style>
 </main>
-<script type="module" onerror="delete document.documentElement.dataset.paged" src="app.js?v=13"></script>
+<script type="module" onerror="delete document.documentElement.dataset.paged" src="app.js?v=14"></script>
 </body>
 </html>
