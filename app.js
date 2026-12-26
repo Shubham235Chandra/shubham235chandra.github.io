@@ -5,9 +5,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadData } from './data.js';
-import { build } from './world.js?v=7';
+import { build } from './world.js?v=13';
 import { stops } from './scenes3.js';
-import { places } from './valley.js?v=7';
+import { places } from './valley.js?v=13';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -88,8 +88,8 @@ async function start() {
   const [data] = await Promise.all([loadData(), document.fonts.load('800 100px "Schibsted Grotesk"').catch(() => 0)]);
   const N = Math.ceil(data.n * 1.12), E = 5200, states = build(data, N, E);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .1, 120), world = new THREE.Group(); scene.add(world);
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Vector2(.65, .5) }, uTime: U.uTime },
-    vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'varying vec2 v;uniform vec3 a,b;uniform vec2 c;uniform float uTime;void main(){vec2 p=v+vec2(sin(v.y*3.+uTime*.12),cos(v.x*3.-uTime*.1))*.05;float d=length((p-c)*vec2(1.25,1.));float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(mix(a,b,smoothstep(0.,.85,d+(n-.5)*.03)),1.);}' }));
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Vector2(.65, .5) }, g: { value: new THREE.Color() }, gw: { value: 0 }, pool: { value: 0 }, way: { value: new THREE.Vector4(1, 0, .1, .56) }, uTime: U.uTime },
+    vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'varying vec2 v;uniform vec3 a,b,g;uniform vec2 c;uniform float gw,pool;uniform vec4 way;uniform float uTime;void main(){vec2 p=v+vec2(sin(v.y*3.+uTime*.12),cos(v.x*3.-uTime*.1))*.05;float d=length((p-c)*vec2(1.25,1.));float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);float night=smoothstep(way.z,way.w,dot(p,way.xy)+(n-.5)*.03);vec3 q=mix(a,b,mix(smoothstep(0.,.85,d+(n-.5)*.03),1.-night,pool));vec2 h=(v-vec2(.08+sin(uTime*.17)*.05,-.12+cos(uTime*.13)*.05))*vec2(1.,1.1);q=mix(q,g,gw*(1.-night*pool)*smoothstep(.95,0.,length(h)+(n-.5)*.03));gl_FragColor=vec4(q,1.);}' }));
   back.frustumCulled = false; back.renderOrder = -10; scene.add(back);
 
   const R = new Float32Array(N); for (let i = 0; i < N; i++) R[i] = (i * .6180339) % 1;
@@ -191,6 +191,7 @@ async function start() {
     U.uT.value = run ? 0 : t; U.uTime.value = time; U.uSwirl.value = calm.matches ? 0 : s1.swirl;
     burst *= Math.exp(-dt * 2.6); U.uBurst.value = burst + (calm.matches ? 0 : Math.pow(1 - born, 3) * 3);
     for (const j of [0, 1]) grade.bg[j].copy(ca.set(s0.bg[j])).lerp(cb.set(s1.bg[j]), k);
+    const g0 = s0.glow, g1 = s1.glow, bu = back.material.uniforms; if (W > 860 || W > H * 1.5) bu.way.value.set(1, 0, .1, .56); else bu.way.value.set(0, 1, .22, .58); bu.pool.value = mix(s0.pool || 0, s1.pool || 0, k); bu.gw.value = mix(g0 ? g0[1] : 0, g1 ? g1[1] : 0, k); if (g0 || g1) bu.g.value.copy(ca.set((g0 || g1)[0])).lerp(cb.set((g1 || g0)[0]), k);
     back.material.uniforms.a.value.copy(grade.bg[0]); back.material.uniforms.b.value.copy(grade.bg[1]); U.uFire.value = mix(s0.fire, s1.fire, k); dust.rotation.y = time * .006; dust.visible = !s1.flat;
     const flat = mix(s0.flat || 0, s1.flat || 0, k); U.uFog.value.set(mix(20, 14, flat), mix(60, 46, flat));
     const wide = W > 860 || W > H * 1.5, narrow = clamp((1.25 - W / H) / .8), pull = 1.09 + narrow * 1.02 * (1 - flat);
@@ -211,7 +212,7 @@ async function start() {
     // the label that points at the thing that's wrong, then right
     const on = t < .5 ? s0 : s1, w = t < .5 ? clamp(1 - t * 7) : clamp((t - .86) * 7), tg = on.tag;
     if (tg && w > .01) { tv.set(...tg[1]).applyMatrix4(world.matrixWorld).project(cam); const X = clamp((tv.x + 1) / 2 * W, 120, W - 130), Y = clamp((1 - tv.y) / 2 * H, wide ? 142 : 160, H - 60); if (tagText.textContent !== tg[0]) tagText.textContent = tg[0]; tag.dataset.bad = tg[2]; tag.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; tag.style.opacity = w; } else tag.style.opacity = 0;
-    bloom.strength = mix(s0.fire ? .4 : .1, s1.fire ? .4 : .1, k);
+    bloom.strength = mix(s0.bloom || (s0.fire ? .4 : .1), s1.bloom || (s1.fire ? .4 : .1), k);
     bloom.enabled = glow; comp.render();
   }
   window.__at = (i, a, b, t, secs = 3) => { show(i); frozen = true; Object.assign(scn, { a, b, t }); born = 1; time = secs; boost = kick = 0; frame(.0001); };
