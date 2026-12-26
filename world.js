@@ -1,4 +1,4 @@
-import{valley}from"./valley.js?v=7";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
+import{hero,pad}from"./hero.js?v=8";import{valley}from"./valley.js?v=8";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
 T as Z,put as _}from"./kit.js";import{factory as k,twoViews as D,voice as I}from"./scenes1.js";import{street as z,studio as O,advice as R}from"./scenes2.js";import{archive as S,
 dairy as j,stops as J}from"./scenes3.js";function G(n,r){const i=y(n,r),a=[];for(let e=0;e<330;e++){const t=c()*d,l=3.6+c()*3.6;a.push([Math.cos(t)*l,Math.sin(t)*l,9-e/330*
 98])}for(J.forEach(e=>{const t=e.thing==="reel";_(i,Z[e.thing](),[e.at[0],e.at[1]+(t?1.6:.62),e.at[2]],e.k,w(e.c,C,.25),1150,{size:.03,wire:.9,turn:-e.at[0]*.16})}),a.forEach(
@@ -31,4 +31,7 @@ C"],cam:[0,0,7],spin:[0,0],swirl:1.2,flat:1,fire:1},{...G(r,i),bg:["#1B2A4A","#0
   all[22] = { ...valley(kit,r,i, false), bg: ['#1B2C6E', '#04060F'], cam: [0, .2, 14.6], look: .5, spin: [.86, -.16], swirl: .8, fire: .7, lift: .09, far: 1.16, tag: ['Silicon Valley', [1.05, .2, .95], 0] };
   all[25] = { ...valley(kit,r,i, true), bg: ['#23368A', '#060816'], cam: [0, .6, 13.6], look: 1.1, spin: [.5, .1], swirl: .1, fire: 1, lift: .07, far: 1.12 };
   all[26] = { ...all[21], bg: ['#1F5A86', '#06151F'], cam: [0, .1, 12.6], spin: [.02, .34], swirl: .35, far: 1.42, lift: .11 };
-return all}export{P as build};
+  const mine = { bg: ['#6A4BFF', '#2A0E86'], glow: ['#FF5A66', 1], cam: [0, .1, 13.6], spin: [.02, -.14], swirl: .7, fire: .8, far: 1.26, lift: .035, bloom: .22 };
+  const first = hero(kit, all[1], all[20], r, false), second = hero(kit, all[1], all[20], r, true);
+  all[0] = { ...first, ...mine }; all[1] = { ...second, ...mine, bg: ['#7A55FF', '#30109A'], cam: [0, .1, 13.2], spin: [.02, .06], swirl: 0, fire: 1, tag: ['Already thinking about your AI', [2.2, 2.35, -1.6], 0] };
+return all.map((q)=>pad(q,r))}export{P as build};
