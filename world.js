@@ -1,4 +1,4 @@
-import{hero,pad}from"./hero.js?v=8";import{valley}from"./valley.js?v=8";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
+import{suit}from"./photos.js?v=9";import{hero,pad}from"./hero.js?v=9";import{valley}from"./valley.js?v=9";import{Color as V}from"three";import{TAU as d,rnd as c,gau as x,col as W,mul as p,blend as w,hash as F,noise as Y,ICE as B,WHITE as C,CORAL as v,SKY as A,set as y,brain as T,
 T as Z,put as _}from"./kit.js";import{factory as k,twoViews as D,voice as I}from"./scenes1.js";import{street as z,studio as O,advice as R}from"./scenes2.js";import{archive as S,
 dairy as j,stops as J}from"./scenes3.js";function G(n,r){const i=y(n,r),a=[];for(let e=0;e<330;e++){const t=c()*d,l=3.6+c()*3.6;a.push([Math.cos(t)*l,Math.sin(t)*l,9-e/330*
 98])}for(J.forEach(e=>{const t=e.thing==="reel";_(i,Z[e.thing](),[e.at[0],e.at[1]+(t?1.6:.62),e.at[2]],e.k,w(e.c,C,.25),1150,{size:.03,wire:.9,turn:-e.at[0]*.16})}),a.forEach(
@@ -34,4 +34,8 @@ C"],cam:[0,0,7],spin:[0,0],swirl:1.2,flat:1,fire:1},{...G(r,i),bg:["#1B2A4A","#0
   const mine = { bg: ['#6A4BFF', '#2A0E86'], glow: ['#FF5A66', 1], cam: [0, .1, 13.6], spin: [.02, -.14], swirl: .7, fire: .8, far: 1.26, lift: .035, bloom: .22 };
   const first = hero(kit, all[1], all[20], r, false), second = hero(kit, all[1], all[20], r, true);
   all[0] = { ...first, ...mine }; all[1] = { ...second, ...mine, bg: ['#7A55FF', '#30109A'], cam: [0, .1, 13.2], spin: [.02, .06], swirl: 0, fire: 1, tag: ['Already thinking about your AI', [2.2, 2.35, -1.6], 0] };
+  all[0].photo = all[1].photo = 'portrait';
+  const M = all[0].p.length / 4, me = suit(kit, n.photos, all[22], M, false), warm = { bg: ['#FF7F62', '#5E1470'], glow: ['#FFB648', .9], photo: 'campus', bloom: .2, far: 1.4, lift: .085 };
+  all[20] = { ...me, ...warm, cam: [0, .1, 13.8], spin: [.02, -.2], swirl: 1, fire: .6 }; all[21] = { ...me, ...warm, cam: [0, .1, 13.2], spin: [.02, .1], swirl: 0, fire: .8 };
+  all[26] = { ...suit(kit, n.photos, all[22], M, true), bg: ['#58B4FF', '#0D2F86'], glow: ['#FFC46B', .75], cam: [0, .1, 13.6], spin: [.02, .16], swirl: .25, fire: .4, photo: 'campus', bloom: .16, far: 1.42, lift: .1 };
 return all.map((q)=>pad(q,r))}export{P as build};

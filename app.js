@@ -5,9 +5,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadData } from './data.js';
-import { build } from './world.js?v=8';
+import { build } from './world.js?v=9';
 import { stops } from './scenes3.js';
-import { places } from './valley.js?v=8';
+import { places } from './valley.js?v=9';
+import { loadPhotos, sheets } from './photos.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -80,13 +81,13 @@ float stage(float r){float t=clamp(uT*1.5-r*.5,0.,1.);return t*t*(3.-2.*t);}
 vec3 fly(vec3 p,float t,float r){float b=sin(3.14159*t)*uSwirl;p=ry(p,b*1.7)*(1.+b*.25);p+=vec3(sin(r*91.7),sin(r*47.3+1.),sin(r*153.1+2.))*b*1.5+wob(p*.6,r)*b*.8;
  vec3 d=p-uRo,o=d-uRd*dot(d,uRd);float l=length(o)+.001;p+=o/l*smoothstep(1.6,0.,l)*uPush*(.3+.7*r)*.7;p+=(o/l)*uBurst*exp(-l*.4)*2.2;return p;}
 `;
-const U = { uT: { value: 0 }, uTime: { value: 0 }, uSwirl: { value: 0 }, uPush: { value: 0 }, uBurst: { value: 0 }, uFire: { value: 1 }, uGlow: { value: 1 }, uPx: { value: 900 }, uRes: { value: new THREE.Vector2(1, 1) }, uFog: { value: new THREE.Vector2(20, 60) }, uRo: { value: new THREE.Vector3() }, uRd: { value: new THREE.Vector3(0, 0, -1) } };
+const U = { uT: { value: 0 }, uTime: { value: 0 }, uSwirl: { value: 0 }, uPush: { value: 0 }, uBurst: { value: 0 }, uFire: { value: 1 }, uFace: { value: 1 }, uGlow: { value: 1 }, uPx: { value: 900 }, uRes: { value: new THREE.Vector2(1, 1) }, uFog: { value: new THREE.Vector2(20, 60) }, uRo: { value: new THREE.Vector3() }, uRd: { value: new THREE.Vector3(0, 0, -1) } };
 
 async function start() {
   const canvas = $('#stage'), small = innerWidth < 800;
   let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch { root.dataset.flat = ''; return; }
-  const [data] = await Promise.all([loadData(), document.fonts.load('800 100px "Schibsted Grotesk"').catch(() => 0)]);
-  const E = 5200, states = build(data, Math.ceil(data.n * 1.12), E), N = states[0].p.length / 4;
+  const [data, photos] = await Promise.all([loadData(), loadPhotos('assets/'), document.fonts.load('800 100px "Schibsted Grotesk"').catch(() => 0)]);
+  data.photos = photos; const E = 5200, states = build(data, Math.ceil(data.n * 1.12), E), N = states[0].p.length / 4;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .1, 120), world = new THREE.Group(); scene.add(world);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Vector2(.65, .5) }, g: { value: new THREE.Color() }, gw: { value: 0 }, uTime: U.uTime },
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'varying vec2 v;uniform vec3 a,b,g;uniform vec2 c;uniform float gw;uniform float uTime;void main(){vec2 p=v+vec2(sin(v.y*3.+uTime*.12),cos(v.x*3.-uTime*.1))*.05;float d=length((p-c)*vec2(1.25,1.));float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);vec3 q=mix(a,b,smoothstep(0.,.85,d+(n-.5)*.03));vec2 h=(v-vec2(.98+sin(uTime*.17)*.05,.02+cos(uTime*.13)*.06))*vec2(1.,1.1);q=mix(q,g,gw*smoothstep(.95,0.,length(h)+(n-.5)*.03));gl_FragColor=vec4(q,1.);}' }));
@@ -96,7 +97,7 @@ async function start() {
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); pg.setAttribute('aR', new THREE.BufferAttribute(R, 1));
   const add = { transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const dots = new THREE.Points(pg, new THREE.ShaderMaterial({ ...add, uniforms: U, vertexShader: COMMON + `
-    attribute vec4 aP0,aP1,aC0,aC1,aM0,aM1;attribute float aR;uniform float uPx,uFire;uniform vec2 uFog;varying vec4 vC;varying float vS;
+    attribute vec4 aP0,aP1,aC0,aC1,aM0,aM1;attribute float aR;uniform float uPx,uFire,uFace;uniform vec2 uFog;varying vec4 vC;varying float vS;
     vec3 move(vec4 P,vec4 M){vec3 p=P.xyz;
       if(M.y>4.5)return p;
       if(M.y>3.5){vec3 n=normalize(p);float w=sin(n.y*3.+uTime*M.w)+sin(n.x*4.-uTime*M.w*.8)+sin(n.z*5.+uTime*M.w*1.2+n.y*2.);return p*(1.+M.z*.16*w)+0.;}
@@ -105,7 +106,7 @@ async function start() {
       if(M.y>.5){float e=pow(cos(p.x/8.6*3.14159),1.5);float s=sin(p.x*1.15-uTime*1.7)*1.05+sin(p.x*2.6-uTime*2.5)*.42*sin(uTime*.7+p.x*.3);p.y+=e*s*(1.+M.z*1.3);p.z+=e*cos(p.x*.9-uTime+M.z*2.)*.5;return p;}
       return p+wob(p,aR)*M.x;}
     void main(){float t=stage(aR);vec3 p=mix(move(aP0,aM0),move(aP1,aM1),t);p=fly(p,t,aR);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
-      float lit=pow(max(0.,sin(uTime*(.6+aR*1.7)+aR*63.+p.z*.8-p.y*.5)),14.)*uFire,face=mix(step(4.5,aM0.y),step(4.5,aM1.y),t);float sz=mix(aP0.w,aP1.w,t);
+      float lit=pow(max(0.,sin(uTime*(.6+aR*1.7)+aR*63.+p.z*.8-p.y*.5)),14.)*uFire,face=mix(step(4.5,aM0.y),step(4.5,aM1.y),t);float sz=mix(aP0.w,aP1.w,t)*mix(1.,uFace,face*(1.-mix(step(5.5,aM0.y),step(5.5,aM1.y),t)));
       vS=face;float fog=smoothstep(uFog.y,uFog.x,-mv.z)*smoothstep(.9,4.2,-mv.z);vC=vec4(mix(aC0.rgb,aC1.rgb,t)*(1.+lit*2.2*(1.-face)),fog);
       gl_PointSize=min(90.,max(1.,sz*(1.+lit*.8*(1.-face))*uPx*2.1/-mv.z));if(sz<.0001)gl_Position=vec4(9.);}`,
     fragmentShader: `varying vec4 vC;varying float vS;uniform float uGlow;void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;if(d>1.)discard;float core=smoothstep(.42,.2,d),halo=pow(1.-d,2.6)*.55;float soft=core+halo;float disc=smoothstep(.92,.7,d);float a=mix(soft*.75,disc,vS)*vC.a;gl_FragColor=vec4(vC.rgb*a*uGlow,a*mix(.12,.92,vS));}` }));
@@ -129,6 +130,8 @@ async function start() {
   // stardust that never leaves, for depth
   const dg = new THREE.BufferGeometry(), dv = new Float32Array(1400 * 3); for (let i = 0; i < dv.length; i += 3) { dv[i] = (Math.random() - .5) * 44; dv[i + 1] = (Math.random() - .5) * 26; dv[i + 2] = -6 - Math.random() * 22; } dg.setAttribute('position', new THREE.BufferAttribute(dv, 3));
   const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: '#BFD4FF', size: .045, transparent: true, opacity: .4, depthWrite: false })); scene.add(dust);
+
+  const pics = sheets(THREE, photos); for (const k in pics) world.add(pics[k]);
 
   const names = new THREE.Group(); world.add(names);
   stops.forEach(({ name: t, at }, i) => {
@@ -206,6 +209,9 @@ async function start() {
     ray.setFromCamera(ptr, cam); inv.copy(world.matrixWorld).invert(); U.uRo.value.copy(ray.ray.origin).applyMatrix4(inv); U.uRd.value.copy(ray.ray.direction).transformDirection(inv);
     U.uPush.value = mix(U.uPush.value, near && !calm.matches ? .85 : 0, 1 - Math.exp(-dt * 5));
     names.visible = flat > .02; world.scale.set(wide ? 1 : mix(1, .56, flat), wide ? 1 : mix(1, .56, flat), 1); names.children.forEach((m) => { m.material.opacity = clamp((flat - .6) * 3) * clamp((cz - m.position.z - 2.8) / 2.4) * clamp((17 - (cz - m.position.z)) / 6); });
+    // the photograph fades in once its lights have gathered, and lets go of them again when it leaves
+    let ink = 0; for (const n in pics) { const h0 = s0.photo === n, h1 = s1.photo === n, o = (h0 && h1 ? 1 : h1 ? clamp((t - .74) / .26) : h0 ? 1 - clamp(t * 6) : 0) * clamp((born - .7) / .3), m = pics[n]; m.visible = o > .004; m.material.opacity = o; ink = Math.max(ink, o); }
+    U.uFace.value = 1 - clamp((ink - .55) / .45);
     const v0 = PLACED.has(a) ? 1 : 0, v1 = PLACED.has(b) ? 1 : 0, near2 = clamp(mix(v0, v1, k) * 3 - 2); towns.visible = near2 > .01; if (towns.visible) towns.children.forEach((q, i) => { q.material.opacity = near2 * (i < 2 ? .92 * (1 - (b === 25 ? clamp(t * 3) : 0)) : .92); });
     if (live === 0) { const w = calm.matches || b > 1 ? 1 : .28 + .72 * ease(a === 1 ? 1 : b === 1 ? clamp(t * 1.4) : 0); if (Math.abs(w - wake) > .004) { wake = w; two.style.opacity = w; } }
     const l = mix(s0.light || 0, s1.light || 0, k) > .5 ? 1 : 0; if (l !== tone) { tone = l; root.dataset.tone = l ? 'light' : 'dark'; }
